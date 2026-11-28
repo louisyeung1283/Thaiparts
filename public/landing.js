@@ -1,4 +1,4 @@
-export function mountLanding(root, {onUpload, onStart, onDraft, live = false, files = [], brief = ''}) {
+export function mountLanding(root, {onUpload, onStart, onDraft, live = false, offline = false, files = [], brief = ''}) {
   root.innerHTML = `
     <div class="pf-landing">
       <section class="pf-hero" aria-labelledby="pf-hero-title">
@@ -48,9 +48,12 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, fi
   const selected = [...files];
   let submitting = false;
   notes.value = brief;
-  root.querySelector('#composer-mode').textContent = live
-    ? 'Live analysis sends your brief and files to OpenAI.'
-    : 'You choose which files each workshop receives.';
+  const privacy = root.querySelector('#composer-mode');
+  const label = document.createElement('strong');
+  label.textContent = 'Confidentiality. ';
+  privacy.append(label, offline
+    ? 'This demo runs in your browser. No files are sent to OpenAI or to workshops.'
+    : (live ? 'OpenAI processes your brief and files. ' : '') + 'Workshops see only what you choose to share.');
 
   function notice(message) {
     feedback.textContent = message;

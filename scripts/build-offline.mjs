@@ -207,7 +207,6 @@ function portableSource(name, code) {
   .replaceAll('thaiparts.project.v1','thaiparts.offline.project.v1')
   .replaceAll('thaiparts.draft.v1','thaiparts.offline.draft.v1')
   .replace(/return '\/api\/projects\/'[^;]*;/, 'return offline.fileUrl(name);')
-  .replace(/The local server keeps uploads[^<]*<\/p>/,'This portable sample runs in your browser. Drawings and supplier checks are bundled in this file. Your browser tab keeps its current report.</p>')
   .replace('Your own order requires a server API key for live analysis.', 'Use the server edition with a configured API key for your own order.');
 }
 // Keep module-local helpers private and initialise a module's dependencies before its body.

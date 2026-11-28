@@ -3431,7 +3431,7 @@ function openAssistant({ask, navigate, live, thread, supplier, host}) {
 return {openAssistant};
 })();
 bundled["public/landing.js"] = (() => {
-function mountLanding(root, {onUpload, onStart, onDraft, live = false, files = [], brief = ''}) {
+function mountLanding(root, {onUpload, onStart, onDraft, live = false, offline = false, files = [], brief = ''}) {
   root.innerHTML = `
     <div class="pf-landing">
       <section class="pf-hero" aria-labelledby="pf-hero-title">
@@ -3481,9 +3481,12 @@ function mountLanding(root, {onUpload, onStart, onDraft, live = false, files = [
   const selected = [...files];
   let submitting = false;
   notes.value = brief;
-  root.querySelector('#composer-mode').textContent = live
-    ? 'Live analysis sends your brief and files to OpenAI.'
-    : 'You choose which files each workshop receives.';
+  const privacy = root.querySelector('#composer-mode');
+  const label = document.createElement('strong');
+  label.textContent = 'Confidentiality. ';
+  privacy.append(label, offline
+    ? 'This demo runs in your browser. No files are sent to OpenAI or to workshops.'
+    : (live ? 'OpenAI processes your brief and files. ' : '') + 'Workshops see only what you choose to share.');
 
   function notice(message) {
     feedback.textContent = message;
@@ -4863,6 +4866,7 @@ function home(write) {
   changeScreen('home', write);
   mountLanding(app, {
     ...state.homeDraft,
+    offline:state.config.messaging === false,
     live:state.config.live,
     onDraft:values => { state.homeDraft = values; },
     onStart:values => {
@@ -5066,9 +5070,10 @@ function upload(write) {
     </section><aside class="u-side"><h2>Analysis mode</h2>
     <label class="u-mode"><input type="radio" name="mode" value="sample"> Sample mode</label>
     <label class="u-mode"><input type="radio" name="mode" value="live"> Live model</label>
-    <p class="u-mode-note"></p><hr><p class="u-kicker">File sharing</p>
-    <p>This portable sample runs in your browser. Drawings and supplier checks are bundled in this file. Your browser tab keeps its current report.</p>
-    <p>Choose the documents each workshop receives when you prepare its enquiry.</p>
+    <p class="u-mode-note"></p><hr><p class="u-kicker">Confidentiality</p>
+    <p>${state.config.messaging === false ? 'This demo runs in your browser. No files are sent to OpenAI or to workshops.' : 'Live analysis sends your brief and files to OpenAI. Uploading a drawing does not share it with any workshop.'}</p>
+    <p>${state.config.messaging === false ? 'Your current report is saved in this browser tab.' : 'You choose the requirements and attachments for each enquiry. Anyone with its supplier link can read the shared messages and open each attached file in full.'}</p>
+    ${state.config.messaging === false ? '' : '<p>The Thaiparts server keeps project uploads in memory. They expire after four hours of inactivity or when the server restarts.</p>'}
     </aside></div></section>`;
   const drop = app.querySelector('.dropzone');
   const list = app.querySelector('.u-files');

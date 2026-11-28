@@ -102,6 +102,7 @@ function home(write) {
   changeScreen('home', write);
   mountLanding(app, {
     ...state.homeDraft,
+    offline:state.config.messaging === false,
     live:state.config.live,
     onDraft:values => { state.homeDraft = values; },
     onStart:values => {
@@ -305,9 +306,10 @@ function upload(write) {
     </section><aside class="u-side"><h2>Analysis mode</h2>
     <label class="u-mode"><input type="radio" name="mode" value="sample"> Sample mode</label>
     <label class="u-mode"><input type="radio" name="mode" value="live"> Live model</label>
-    <p class="u-mode-note"></p><hr><p class="u-kicker">File sharing</p>
-    <p>The local server keeps uploads in memory for four hours after the last project access, or until it restarts. In live mode, OpenAI receives your project brief, original PDFs and the CSV and TXT contents for analysis.</p>
-    <p>Choose the documents each workshop receives when you prepare its enquiry.</p>
+    <p class="u-mode-note"></p><hr><p class="u-kicker">Confidentiality</p>
+    <p>${state.config.messaging === false ? 'This demo runs in your browser. No files are sent to OpenAI or to workshops.' : 'Live analysis sends your brief and files to OpenAI. Uploading a drawing does not share it with any workshop.'}</p>
+    <p>${state.config.messaging === false ? 'Your current report is saved in this browser tab.' : 'You choose the requirements and attachments for each enquiry. Anyone with its supplier link can read the shared messages and open each attached file in full.'}</p>
+    ${state.config.messaging === false ? '' : '<p>The Thaiparts server keeps project uploads in memory. They expire after four hours of inactivity or when the server restarts.</p>'}
     </aside></div></section>`;
   const drop = app.querySelector('.dropzone');
   const list = app.querySelector('.u-files');
