@@ -231,7 +231,7 @@ export const server = http.createServer(async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost');
     if (req.method === 'POST') {
       if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) reject(403, 'Open this project in its own workspace.');
-      if (pathname === '/api/manufacturer-applications') return json(res,201,await registerManufacturer(await readJson(req,100*1024)));
+      if (pathname === '/api/manufacturer-applications') return json(res,201,await registerManufacturer(await readJson(req,21*1024*1024)));
       if (pathname === '/analyse') return await analyse(req,res);
       if (pathname === '/match') return await match(req,res);
       if (pathname === '/api/assistant') {

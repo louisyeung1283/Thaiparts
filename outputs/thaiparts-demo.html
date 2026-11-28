@@ -107,6 +107,8 @@ html[lang=th] .pf-landing{font-family:Tahoma,'Leelawadee UI',Arial,sans-serif}
 
 .cap-check-info{padding:16px 20px;border-left:3px solid #ab892e;background:#ebe6d9;margin:20px 0}.cap-check-info p{margin:4px 0;max-width:76ch}.cap-editor [tabindex]{outline-offset:5px}.cap-editor fieldset[hidden]{display:none}.cap-editor .cap-actions[hidden]{display:none}
 
+.cap-certificates label{display:grid;gap:6px;font-weight:600;margin-top:12px}.cap-certificates li{overflow-wrap:anywhere;margin:6px 0}.cap-certificates .cap-remove{margin:0 0 0 12px}.cap-certificates small{color:#595b53}.cap-certificates [role=alert]:empty{display:none}
+
 .pf-landing {
   --pf-bg:#171615;
   --pf-paper:#f6f1e7;
@@ -2101,6 +2103,7 @@ const offline = (function makeOfflineContext(bundles, suppliers, {briefLimit, cu
 bundled["public/language.js"] = (() => {
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+"Certifications (optional)": "ใบรับรอง (ไม่บังคับ)", "Attach quality, inspection or factory certificates, such as ISO 9001. Choose up to 5 PDFs, PNGs or JPEGs, 5 MiB per file and 15 MiB altogether.": "แนบใบรับรองคุณภาพ การตรวจสอบ หรือโรงงาน เช่น ISO 9001 แนบไฟล์ PDF, PNG หรือ JPEG ได้สูงสุด 5 ไฟล์ ไฟล์ละไม่เกิน 5 MiB และรวมไม่เกิน 15 MiB", "Certificates are private review documents. A reviewer must confirm the issuer, scope and validity.": "ใบรับรองเป็นเอกสารส่วนตัวสำหรับการตรวจสอบ เจ้าหน้าที่ต้องยืนยันผู้ออกใบรับรอง ขอบเขต และอายุการรับรอง", "Add certificate files": "แนบไฟล์ใบรับรอง", "Certificates awaiting review": "ใบรับรองที่รอตรวจสอบ", "Selected certificates": "ใบรับรองที่เลือก", "Choose a non-empty PDF, PNG or JPEG up to 5 MiB.": "เลือกไฟล์ PDF, PNG หรือ JPEG ที่มีข้อมูลและขนาดไม่เกิน 5 MiB", "Attach up to 5 certificates, totalling at most 15 MiB.": "แนบใบรับรองได้สูงสุด 5 ไฟล์ ขนาดรวมไม่เกิน 15 MiB", "Could not read the certificate. Select the file again.": "อ่านใบรับรองไม่ได้ กรุณาเลือกไฟล์อีกครั้ง",
 "Register your Thai factory": "ลงทะเบียนโรงงานไทย", "Company details": "ข้อมูลบริษัท", "Registered company name (Thai)": "ชื่อจดทะเบียนบริษัท (ภาษาไทย)", "Company or trading name (English)": "ชื่อบริษัทหรือชื่อทางการค้า (ภาษาอังกฤษ)", "Thai company registration number": "เลขทะเบียนนิติบุคคลไทย", "Company website": "เว็บไซต์บริษัท", "Factory street address": "ที่อยู่โรงงาน", "Province": "จังหวัด", "Postal code": "รหัสไปรษณีย์", "Contact person": "ชื่อผู้ติดต่อ", "Role at the company": "ตำแหน่งในบริษัท", "Business email": "อีเมลสำหรับติดต่องาน", "Business telephone": "โทรศัพท์สำหรับติดต่องาน", "Submit for review": "ส่งให้ตรวจสอบ", "Preview application": "ดูตัวอย่างใบสมัคร", "Company registration check": "ตรวจสอบการจดทะเบียนบริษัท", "Application received": "ได้รับใบสมัครแล้ว", "Application preview": "ตัวอย่างใบสมัคร", "Application reference": "เลขอ้างอิงใบสมัคร", "Active registration and company name matched": "เลขทะเบียน ชื่อบริษัท และสถานะดำเนินกิจการตรงกับข้อมูลทะเบียน", "Company record needs review": "ต้องตรวจสอบข้อมูลทะเบียนบริษัทเพิ่มเติม", "Registry unavailable · manual review pending": "ไม่สามารถเข้าถึงทะเบียนได้ · รอตรวจสอบโดยเจ้าหน้าที่", "Registration evidence required": "ต้องใช้หลักฐานการจดทะเบียนเพิ่มเติม", "Registry source": "แหล่งข้อมูลทะเบียน", "Checking registration…": "กำลังตรวจสอบการจดทะเบียน…", "Factory capabilities": "ความสามารถในการผลิตของโรงงาน", "Register your business and tell international buyers what your factory can make.": "ลงทะเบียนบริษัทของคุณและแจ้งให้ผู้ซื้อจากต่างประเทศทราบว่าโรงงานผลิตอะไรได้บ้าง", "We check the registration number and Thai legal name against the Department of Business Development register. Representative authority and factory capabilities need separate review before listing.": "เราตรวจสอบเลขทะเบียนและชื่อจดทะเบียนภาษาไทยกับทะเบียนของกรมพัฒนาธุรกิจการค้า ก่อนแสดงรายชื่อโรงงานต้องตรวจสอบอำนาจของผู้ติดต่อและความสามารถในการผลิตแยกต่างหาก", "The offline demo previews your application in this tab. Use the server edition to submit it for review.": "เดโมออฟไลน์แสดงตัวอย่างใบสมัครในแท็บนี้ ใช้รุ่นเซิร์ฟเวอร์เพื่อส่งใบสมัครให้ตรวจสอบ", "Application details are private during review. Only the registration number is sent to the registry.": "ข้อมูลใบสมัครจะเป็นส่วนตัวระหว่างการตรวจสอบ ระบบจะส่งเฉพาะเลขทะเบียนไปยังฐานข้อมูลทะเบียน", "Pending review before listing": "รอตรวจสอบก่อนแสดงรายชื่อ", "No registry check was run in this preview.": "ไม่มีการตรวจสอบทะเบียนในหน้าตัวอย่างนี้", "Registry number is optional. Leave it blank to request manual review.": "หากไม่มีเลขทะเบียน สามารถเว้นว่างเพื่อขอให้เจ้าหน้าที่ตรวจสอบได้", "Start another application": "เริ่มใบสมัครใหม่", "Open the company registration form": "เปิดแบบฟอร์มลงทะเบียนบริษัท", "Required fields are marked with an asterisk.": "ช่องที่มีเครื่องหมายดอกจันเป็นช่องบังคับ",
   "What do you need made?": "ต้องการสั่งผลิตชิ้นส่วนอะไร",
   "Find Thai manufacturers for your custom parts.": "ค้นหาผู้ผลิตในไทยสำหรับชิ้นส่วนตามแบบของคุณ",
@@ -2549,6 +2552,52 @@ function installLanguagePicker() {
 
 return {installLanguagePicker};
 })();
+bundled["public/certificates.js"] = (() => {
+const certificateRules = {count:5, fileBytes:5*1024*1024, totalBytes:15*1024*1024};
+const certificateTypes = {pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
+
+function certificatePicker() {
+  const box=document.createElement('fieldset');
+  const legend=document.createElement('legend');legend.textContent='Certifications (optional)';
+  const hint=document.createElement('p');hint.textContent='Attach quality, inspection or factory certificates, such as ISO 9001. Choose up to 5 PDFs, PNGs or JPEGs, 5 MiB per file and 15 MiB altogether.';
+  const privacy=document.createElement('small');privacy.textContent='Certificates are private review documents. A reviewer must confirm the issuer, scope and validity.';
+  const label=document.createElement('label');label.textContent='Add certificate files';
+  const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='.pdf,.png,.jpg,.jpeg';label.append(input);
+  const list=document.createElement('ul'),error=document.createElement('p');error.setAttribute('role','alert');
+  const files=[];box.className='cap-certificates';box.append(legend,hint,privacy,label,list,error);
+  function draw(){
+    list.replaceChildren();
+    for(const file of files){
+      const row=document.createElement('li'), name=document.createElement('span'),remove=document.createElement('button');
+      name.textContent=file.name;name.translate=false;
+      remove.type='button';remove.textContent='Remove';remove.className='cap-remove';
+      remove.onclick=()=>{files.splice(files.indexOf(file),1);error.textContent='';draw();input.focus();};
+      row.append(name,remove);list.append(row);
+    }
+  }
+  input.onchange=()=>{
+    const batch=Array.from(input.files);input.value='';error.textContent='';
+    if(batch.some(f=>!Object.hasOwn(certificateTypes,f.name.split('.').pop().toLowerCase())||!f.size||f.size>certificateRules.fileBytes)){
+      error.textContent='Choose a non-empty PDF, PNG or JPEG up to 5 MiB.';return;
+    }
+    const combined=[...files,...batch];
+    if(combined.length>certificateRules.count||combined.reduce((n,f)=>n+f.size,0)>certificateRules.totalBytes){
+      error.textContent='Attach up to 5 certificates, totalling at most 15 MiB.';return;
+    }
+    files.push(...batch);draw();
+  };
+  return {box,files,async payload(){
+    return Promise.all(files.map(file=>new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve({name:file.name,data:String(reader.result).split(',')[1]});
+      reader.onerror=()=>reject(new Error('Could not read the certificate. Select the file again.'));
+      reader.readAsDataURL(file);
+    })));
+  }};
+}
+
+return {certificateRules,certificateTypes,certificatePicker};
+})();
 bundled["public/business.js"] = (() => {
 const companyFields = [
   ['legalName','Registered company name (Thai)','text',200,true],
@@ -2589,6 +2638,7 @@ const checkLabels={
 return {companyFields,businessFields,checkLabels};
 })();
 bundled["public/capabilities.js"] = (() => {
+const {certificatePicker} = bundled["public/certificates.js"];
 const {businessFields,checkLabels} = bundled["public/business.js"];
 const fields = [
   ['process','Process','e.g. CNC turning',120],
@@ -2623,6 +2673,7 @@ function capabilitySummary(profile) {
 function mountCapabilities(root,profile,onSave,registration) {
   const preview=!onSave;
   const companyBox=registration?businessFields():null;
+  const certificates=registration?certificatePicker():null;
   let requestId=registration && !preview?crypto.randomUUID():null;
   const form=node('form'), rows=node('div'), actions=node('div'), notice=node('p'), result=node('div');
   const add=node('button','Add a process'), submit=node('button',registration ? (preview?'Preview application':'Submit for review') : (preview?'Preview profile':'Save capabilities'));
@@ -2650,7 +2701,9 @@ function mountCapabilities(root,profile,onSave,registration) {
   if(!profile.records.length)addRecord();
   let revision=profile.revision;
   if(companyBox)form.append(companyBox,node('p','Registry number is optional. Leave it blank to request manual review.'),node('h2','Factory capabilities'));
-  form.append(rows,actions,notice,result);root.replaceChildren(form);
+  form.append(rows);
+  if(certificates)form.append(certificates.box);
+  form.append(actions,notice,result);root.replaceChildren(form);
   form.onsubmit=async event=>{
     event.preventDefault();if(submit.disabled)return;
     const records=[...rows.children].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(i=>[i.name,i.value.trim()])));
@@ -2661,17 +2714,23 @@ function mountCapabilities(root,profile,onSave,registration) {
       if(registration){
         const company=Object.fromEntries([...companyBox.querySelectorAll('input')].map(i=>[i.name,i.value.trim()]));
         if(!preview)notice.textContent='Checking registration…';
-        const receipt=preview?null:await onSave({requestId,company,records});
+        const names=certificates.files.map(file=>file.name);
+        certificates.box.disabled=true;
+        const receipt=preview?null:await onSave({requestId,company,records,certificates:await certificates.payload()});
         result.replaceChildren(node('h2',preview?'Application preview':'Application received'),node('p',company.legalName));
         if(receipt){
           const ref=node('p');ref.append(node('strong','Application reference'),document.createTextNode(' · '+receipt.reference));
           result.append(ref,node('h3','Company registration check'),node('p',checkLabels[receipt.check.status]),node('p','Pending review before listing'));
           if(receipt.check.source){const link=node('a','Registry source');link.href=receipt.check.source;link.target='_blank';link.rel='noopener noreferrer';result.append(link);}
-          for(const el of [companyBox,rows,actions])el.hidden=true;
+          for(const el of [companyBox,rows,certificates.box,actions])el.hidden=true;
           const restart=node('button','Start another application');restart.type='button';restart.className='cap-secondary';
           restart.onclick=()=>manufacturerStart(root.closest('.cap-page').parentElement,registration.submit);result.append(restart);
         }else{
           result.append(node('p','No registry check was run in this preview.'),capabilitySummary({records}));
+        }
+        if(names.length){
+          result.append(node('h3',preview?'Selected certificates':'Certificates awaiting review'));
+          const list=node('ul');for(const name of names){const item=node('li',name);item.translate=false;list.append(item);}result.append(list);
         }
         notice.textContent='';result.tabIndex=-1;result.focus();return;
       }
@@ -2680,7 +2739,7 @@ function mountCapabilities(root,profile,onSave,registration) {
       if(preview && records.length)result.append(capabilitySummary(saved));
       notice.textContent=preview?'Preview only. Use your private workshop link to publish.':'Capabilities saved to your workshop profile.';
     }catch(error){notice.textContent=error.message;}
-    finally{submit.disabled=false;}
+    finally{submit.disabled=false;if(certificates)certificates.box.disabled=false;}
   };
 }
 

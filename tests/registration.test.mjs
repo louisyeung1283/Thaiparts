@@ -35,3 +35,26 @@ test('submission persists privately, remains pending and retries return the orig
     assert.equal(stored.company.email,company.email);assert.ok(!('company' in a));
   }finally{if(before===undefined)delete process.env.THAIPARTS_PROFILE_DIR;else process.env.THAIPARTS_PROFILE_DIR=before;await rm(temp,{recursive:true,force:true});}
 });
+
+test('certificates stay with the private application and retries preserve the exact file',async()=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'thaiparts-certificate-')),before=process.env.THAIPARTS_PROFILE_DIR;
+  process.env.THAIPARTS_PROFILE_DIR=dir;
+  try{
+    const pdf=await readFile(new URL('../outputs/thai-sourcing/buyer-upload/drawings-rev-a.pdf',import.meta.url));
+    const cert={name:'Quality certificate.pdf',data:pdf.toString('base64')};
+    const request={...input,requestId:randomUUID(),certificates:[cert]};
+    const saved=await registerManufacturer(request,fixture(company.legalName));
+    const old=JSON.parse(await readFile(path.join(dir,'applications',request.requestId+'.json'),'utf8'));
+    assert.deepEqual(Buffer.from(old.certificates[0].data,'base64'),pdf);
+    assert.equal(old.certificates[0].status,'pending_review');
+    assert.ok(!('certificates' in saved));
+    assert.deepEqual(await registerManufacturer(request),saved);
+    await assert.rejects(registerManufacturer({...request,certificates:[]}),/different company details/);
+    assert.throws(()=>validateRegistration({...request,certificates:[{...cert,name:'machine.png'}]}),/file type/);
+    assert.throws(()=>validateRegistration({...request,certificates:Array(6).fill(cert)}),/up to 5/);
+    assert.throws(()=>validateRegistration({...request,certificates:[{...cert,name:'../x.pdf'}]}),/filename/);
+  }finally{
+    if(before===undefined)delete process.env.THAIPARTS_PROFILE_DIR;else process.env.THAIPARTS_PROFILE_DIR=before;
+    await rm(dir,{recursive:true,force:true});
+  }
+});

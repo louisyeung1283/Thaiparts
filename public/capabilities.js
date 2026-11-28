@@ -1,3 +1,4 @@
+import {certificatePicker} from './certificates.js';
 import {businessFields,checkLabels} from './business.js';
 const fields = [
   ['process','Process','e.g. CNC turning',120],
@@ -32,6 +33,7 @@ export function capabilitySummary(profile) {
 export function mountCapabilities(root,profile,onSave,registration) {
   const preview=!onSave;
   const companyBox=registration?businessFields():null;
+  const certificates=registration?certificatePicker():null;
   let requestId=registration && !preview?crypto.randomUUID():null;
   const form=node('form'), rows=node('div'), actions=node('div'), notice=node('p'), result=node('div');
   const add=node('button','Add a process'), submit=node('button',registration ? (preview?'Preview application':'Submit for review') : (preview?'Preview profile':'Save capabilities'));
@@ -59,7 +61,9 @@ export function mountCapabilities(root,profile,onSave,registration) {
   if(!profile.records.length)addRecord();
   let revision=profile.revision;
   if(companyBox)form.append(companyBox,node('p','Registry number is optional. Leave it blank to request manual review.'),node('h2','Factory capabilities'));
-  form.append(rows,actions,notice,result);root.replaceChildren(form);
+  form.append(rows);
+  if(certificates)form.append(certificates.box);
+  form.append(actions,notice,result);root.replaceChildren(form);
   form.onsubmit=async event=>{
     event.preventDefault();if(submit.disabled)return;
     const records=[...rows.children].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(i=>[i.name,i.value.trim()])));
@@ -70,17 +74,23 @@ export function mountCapabilities(root,profile,onSave,registration) {
       if(registration){
         const company=Object.fromEntries([...companyBox.querySelectorAll('input')].map(i=>[i.name,i.value.trim()]));
         if(!preview)notice.textContent='Checking registration…';
-        const receipt=preview?null:await onSave({requestId,company,records});
+        const names=certificates.files.map(file=>file.name);
+        certificates.box.disabled=true;
+        const receipt=preview?null:await onSave({requestId,company,records,certificates:await certificates.payload()});
         result.replaceChildren(node('h2',preview?'Application preview':'Application received'),node('p',company.legalName));
         if(receipt){
           const ref=node('p');ref.append(node('strong','Application reference'),document.createTextNode(' · '+receipt.reference));
           result.append(ref,node('h3','Company registration check'),node('p',checkLabels[receipt.check.status]),node('p','Pending review before listing'));
           if(receipt.check.source){const link=node('a','Registry source');link.href=receipt.check.source;link.target='_blank';link.rel='noopener noreferrer';result.append(link);}
-          for(const el of [companyBox,rows,actions])el.hidden=true;
+          for(const el of [companyBox,rows,certificates.box,actions])el.hidden=true;
           const restart=node('button','Start another application');restart.type='button';restart.className='cap-secondary';
           restart.onclick=()=>manufacturerStart(root.closest('.cap-page').parentElement,registration.submit);result.append(restart);
         }else{
           result.append(node('p','No registry check was run in this preview.'),capabilitySummary({records}));
+        }
+        if(names.length){
+          result.append(node('h3',preview?'Selected certificates':'Certificates awaiting review'));
+          const list=node('ul');for(const name of names){const item=node('li',name);item.translate=false;list.append(item);}result.append(list);
         }
         notice.textContent='';result.tabIndex=-1;result.focus();return;
       }
@@ -89,7 +99,7 @@ export function mountCapabilities(root,profile,onSave,registration) {
       if(preview && records.length)result.append(capabilitySummary(saved));
       notice.textContent=preview?'Preview only. Use your private workshop link to publish.':'Capabilities saved to your workshop profile.';
     }catch(error){notice.textContent=error.message;}
-    finally{submit.disabled=false;}
+    finally{submit.disabled=false;if(certificates)certificates.box.disabled=false;}
   };
 }
 

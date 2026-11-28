@@ -1,3 +1,4 @@
+import {acceptedCertificates} from './certificates.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
@@ -29,7 +30,7 @@ export function validateRegistration(input){
     if(!record.process)invalid('Include at least one manufacturing process.');
     return record;
   });
-  return {company,records};
+  return {company,records,certificates:acceptedCertificates(input.certificates)};
 }
 
 export async function checkRegistration(company,lookup=fetch){
@@ -65,7 +66,7 @@ export async function registerManufacturer(input,lookup=fetch){
   const submit=async()=>{
     try{
       const old=JSON.parse(await readFile(file,'utf8'));
-      if(JSON.stringify({company:old.company,records:old.records})!==fingerprint)invalid('Reopen the form to submit different company details.');
+      if(JSON.stringify({company:old.company,records:old.records,certificates:old.certificates||[]})!==fingerprint)invalid('Reopen the form to submit different company details.');
       return receipt(old);
     }catch(e){if(e.code!=='ENOENT')throw e;}
     const entry={...data,reference:'TP-'+randomUUID().slice(0,8).toUpperCase(),submittedAt:new Date().toISOString(),check:await checkRegistration(data.company,lookup),status:'pending_review'};
