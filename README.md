@@ -12,7 +12,7 @@ Built for the TSIN × Codex hackathon at Imperial College London.
 
 ## Try it in a minute
 
-[Download the demo](https://github.com/louisyeung1283/Thaiparts/archive/refs/heads/main.zip), unzip it and open `outputs/thaiparts-demo.html` in Chrome or Edge. The example runs offline without an API key.
+[Download the standalone website](https://github.com/louisyeung1283/Thaiparts/raw/refs/heads/main/outputs/thaiparts-demo.html) and open the saved HTML file in Chrome or Edge. The example runs offline without an API key. For live analysis and supplier conversations, [download the project](https://github.com/louisyeung1283/Thaiparts/archive/refs/heads/main.zip) and follow the local setup below.
 
 | Time | In the demo |
 | --- | --- |
