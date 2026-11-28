@@ -44,7 +44,11 @@ Between the two calls, the server checks measurable limits for the relevant proc
 
 The prototype marks simple nominal dimensions up to 50 mm and ordinary small chamfers or deburring as **Likely process fit** when the workshop lists a relevant machining process. These screening assumptions do not establish machine capacity. Published constraints, fits, surface finish and inspection remain separate checks.
 
-Each shortlist card shows the share of approved technical requirements the workshop can meet on the available evidence. Published support earns one point, a likely process fit earns half, and an unknown or exceeded limit earns zero. Open the fit report for the breakdown. Quantities, prices and delivery dates are handled in the quotation.
+Each shortlist card labels the evidence-backed technical fit. Great match starts at 75% coverage and Good match requires either two published technical findings or 40% coverage. Lower coverage, missing evidence and enquiry-only leads show Possible match. The fit report keeps the numeric breakdown. When province data is available, the card estimates straight-line distance from the provincial capital to the closer of Bangkok Port and Laem Chabang Port, rounded to 5 km. Factory addresses and driving routes need separate confirmation.
+
+The progress screen shows source files, identified parts and the catalogue size. Factory checking and ranking begin after the buyer approves the report. The server streams milestones during live analysis and the standalone demo uses its local matching engine.
+
+[Provincial capitals](https://assets.publishing.service.gov.uk/media/6672f29dc087fbe40855ce7b/Thailand_Toponymic_Factfile.pdf) · [Bangkok Port](https://www.aiscatcher.org/place/6366/bangkok-port-east-quay) · [Laem Chabang](https://msi.nga.mil/api/publications/download?key=16694491%2FSFH00000%2FPub161bk.pdf&type=view)
 
 **Show detailed example profiles** models a precision machining setup for shortlisted workshops with a relevant process. The demo score identifies assumed features separately from published capabilities. Turn off the option for the evidence-only view. Supplier enquiries use the original findings.
 

@@ -80,11 +80,11 @@ function makeOfflineContext(bundles, suppliers, {briefLimit, customBriefHint, cu
     }
     return note;
   }
-  function project(current) {
+  function project(current, onStage) {
     const files = [...sampleFor(current).documents.values()].map(doc => doc.descriptor);
     const brief = briefFile(current);
     if (brief) files.push(brief.descriptor);
-    return {...current,mode:'sample',files,workspace:current.workspace ?? {quotations:[],capacity:[]},review:current.version ? reviewLocal(current.report,suppliers) : null};
+    return {...current,mode:'sample',files,workspace:current.workspace ?? {quotations:[],capacity:[]},review:current.version ? reviewLocal(current.report,suppliers,onStage) : null};
   }
   async function identify(files) {
     if (new Set(files.map(file => file.name)).size !== files.length) return null;
@@ -124,6 +124,7 @@ function makeOfflineContext(bundles, suppliers, {briefLimit, customBriefHint, cu
       if (!attachments.length && brief) return response({error:customBriefHint},422);
       const sampleId = await identify(attachments);
       if (!sampleId) return response({error:customFilesHint},422);
+      options.onStage?.(1);
       const sample = samples.get(sampleId);
       const current = {projectId:crypto.randomUUID(), sampleId, version:0, brief, report:brief ? sample.reportWithBrief : sample.report};
       storage.setItem(key,JSON.stringify(current));
@@ -168,7 +169,9 @@ function makeOfflineContext(bundles, suppliers, {briefLimit, customBriefHint, cu
       }
       const updated = {...current,version:version+1,report};
       storage.setItem(key,JSON.stringify(updated));
-      return response(project(updated));
+      const result = project(updated, options.onStage);
+      options.onStage?.(4);
+      return response(result);
     }
     return response({error:'Reopen the sample drawing to start a project.'},404);
   }

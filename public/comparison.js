@@ -1,3 +1,4 @@
+import {matchLabel, nearestContainerPort} from './shortlist-summary.js';
 import {technicalRelevance, demoMachiningFit} from './relevance.js';
 import {capabilitySummary} from './capabilities.js';
 import {focalRequirement, revisionLabel} from './report.js';
@@ -433,7 +434,13 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   const card = el("article", "pf-c-card" + (excluded ? " pf-c-excluded" : ""));
   const title = el("div", "pf-c-card-title");
   const name = el("h3", "", candidate.name);
-  title.append(name, el("span", "pf-c-meta", candidate.province));
+  title.append(name, el("span", "pf-c-meta", candidate.province || "Location to confirm"));
+  const port = nearestContainerPort(candidate.province);
+  if (port) {
+    const distance = el("small", "pf-port-distance", "≈ " + port.km + " km to " + port.name + " · from province capital");
+    distance.title = "Straight-line estimate to the closer of Bangkok Port and Laem Chabang Port.";
+    title.append(distance);
+  }
   const picture = el("img", "pf-company-picture");
   picture.alt = ""; picture.width = picture.height = 48;
   const fallback = "/assets/manufacturer-avatar.svg";
@@ -452,8 +459,10 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   if (!excluded) {
     const score = candidate.relevance ?? technicalRelevance(part, candidate.findings || []);
     const metric = el("span", "pf-score");
-    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", score.assumed ? "Example profile fit" : "Technical relevance"));
-    if (score.percent === null) metric.title = "No technical requirements to score";
+    const label = matchLabel(score, candidate.classification);
+    metric.dataset.match = label.split(" ")[0].toLowerCase();
+    metric.append(el("strong", "", label));
+    if (score.assumed) metric.append(el("small", "", "Example profile fit"));
     card.append(metric);
     openReport.setAttribute("aria-describedby", metric.id = "relevance-" + candidate.supplierId);
   }

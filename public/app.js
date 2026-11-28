@@ -1,3 +1,4 @@
+import {showReportProgress, readMatchResponse} from './report-progress.js';
 import {installLanguagePicker} from './language.js';
 import {manufacturerStart} from './capabilities.js';
 import { mountConversations, mountManufacturerPreview } from './conversations.js';
@@ -189,14 +190,34 @@ function conversations(write) {
   conversationCleanup=mountConversations(app,{project:state.project,...contactSelection,
     offline:!state.config.messaging,onWorkspaceChange:workspace=>{if (workspace?.quotations && workspace?.capacity) state.project.workspace=workspace;},onBack:()=>compare()});
 }
-function loading(screen, title, description) {
-  state.screen = screen;
-  feedback.hidden = true;
-  header();
-  app.innerHTML = '<section class="work-loading" role="status" aria-live="polite"><p class="u-eyebrow">Buyer workspace</p><h1></h1><div class="loading-bar" aria-hidden="true"></div><p class="load-description"></p></section>';
-  app.querySelector('h1').textContent = title;
-  app.querySelector('.load-description').textContent = description;
-  window.scrollTo({top:0,behavior:'instant'});
+function loading(screen, stage, files, parts = [], mode = state.mode) {
+  if (state.screen !== screen) {
+    state.screen = screen;
+    feedback.hidden = true;
+    header();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  showReportProgress(app, {stage, files, parts, factories:state.config.suppliers, mode, brief:state.brief});
+}
+// Let buyers see the verified milestones when a bundled example finishes in one frame.
+function progressUpdates(draw, initial, token, sample) {
+  draw(initial);
+  let last = initial;
+  let paint = Promise.resolve();
+  const interval = sample && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 340 : 0;
+  return {
+    step(stage) {
+      if (stage <= last) return;
+      last = stage;
+      if (!interval) { if (state.pending === token) draw(stage); return; }
+      paint = paint.then(() => new Promise(resolve => setTimeout(resolve, interval)))
+        .then(() => { if (state.pending === token) draw(stage); });
+    },
+    async finish() {
+      await paint;
+      if (interval && state.pending === token) await new Promise(resolve => setTimeout(resolve, interval));
+    }
+  };
 }
 function beginRequest() {
   state.pending = Symbol();
@@ -210,10 +231,12 @@ async function reviewReport(edited) {
   const token = beginRequest();
   try {
     saveDraft(edited);
-    loading('matching','Comparing workshops.', 'Checking the approved requirements against published manufacturing capabilities.');
-    const response = await request('/match', {method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({projectId:state.project.projectId, version:state.project.version, report:edited})});
-    const project = await response.json();
+    const progress = progressUpdates(stage => loading('matching', stage, state.project.files, edited.parts, state.project.mode), 2, token, state.project.mode === 'sample');
+    const {step} = progress;
+    const response = await request('/match', {method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson'},
+      onStage:step, body:JSON.stringify({projectId:state.project.projectId, version:state.project.version, report:edited})});
+    const project = await readMatchResponse(response, step);
+    await progress.finish();
     if (state.pending !== token) return;
     setProject(project);
     compare();
@@ -233,17 +256,19 @@ async function analyseFiles(files, mode, brief = '') {
   form.append('mode',mode);
   if (brief.trim()) form.append('brief',brief);
   files.forEach(f => form.append('files',f,f.name));
-  const response = await request('/analyse', {method:'POST',body:form});
-  return response.json();
+  const token = state.pending;
+  const progress = progressUpdates(stage => loading('analysing', stage, files, [], mode), 0, token, mode === 'sample');
+  const {step} = progress;
+  const response = await request('/analyse', {method:'POST',headers:{Accept:'application/x-ndjson'},onStage:step,body:form});
+  const project = await readMatchResponse(response, step);
+  await progress.finish();
+  return project;
 }
 async function openSample(sampleId) {
   if (state.pending) return;
   const token = beginRequest();
   try {
-    const description = sampleId === 'dmf2'
-      ? 'Preparing the housing, shaft, connector and handle drawings.'
-      : 'Preparing the kiosk drawing sheets, bill of materials and buyer enquiry.';
-    loading('analysing','Opening sample…',description);
+    loading('analysing',0,[],[],'sample');
     const files = await sampleFiles(sampleId);
     if (state.pending !== token) return;
     state.files = files;
@@ -266,9 +291,6 @@ async function submitProject(fromHome = false) {
   if (state.pending || (!state.files.length && !state.brief.trim())) return;
   const token = beginRequest();
   try {
-    loading('analysing','Preparing your report.', state.mode === 'sample'
-      ? 'Checking your files against the bundled sample projects.'
-      : 'Reading your project brief and source documents together.');
     const project = await analyseFiles(state.files, state.mode, state.brief);
     if (state.pending !== token) return;
     setProject(project);

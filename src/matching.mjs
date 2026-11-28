@@ -637,11 +637,15 @@ function evaluate(part,scope,supplier) {
     leadEvidence:lead ? cite(supplier,lead.claims) : []};
 }
 
-export function reviewLocal(report,suppliers) {
-  return {parts:report.parts.map(part => {
+export function reviewLocal(report,suppliers,onStage) {
+  const evaluations = report.parts.map(part => {
     const scope = scopeFor(part);
     const rows = suppliers.map(supplier => evaluate(part,scope,supplier))
       .sort((a,b) => b.score-a.score || a.candidate.supplierId.localeCompare(b.candidate.supplierId));
+    return {part, rows};
+  });
+  onStage?.(3);
+  return {parts:evaluations.map(({part, rows}) => {
     const eligible = rows.filter(row => !row.conflict);
     // Keep documented matches first. A missing capability becomes an enquiry,
     // while a published limit violation remains outside the five options.

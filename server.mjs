@@ -139,10 +139,12 @@ async function analyse(req, res) {
     if (!entries.length) reject(422, 'For a custom brief, choose live analysis or load a bundled example.');
     reject(422, 'Sample mode recognises the three original kiosk files. Use live analysis for changed files or your own drawing.');
   }
+  const progress = projectResponse(req, res);
+  progress.stage(1);
   const report = mode === 'sample' ? sampleWithBrief(exactSample,briefName) : await provider(() => analyseLive(files));
   const project = {id:randomUUID(), mode, files, original:structuredClone(report), report, review:null, version:0, lastUsed:Date.now()};
   projects.set(project.id, project);
-  json(res, 200, projectInfo(project));
+  progress.finish(projectInfo(project));
 }
 function string(value, limit) {
   if (typeof value !== 'string' || !value.trim() || value.length > limit) reject(422, 'A report value is missing or too long.');
@@ -192,6 +194,14 @@ async function provider(operation) {
     reject(502, 'Live analysis could not complete. ' + hint + ' You can also open the labelled sample.');
   }
 }
+function projectResponse(req, res) {
+  const streaming = req.headers.accept === 'application/x-ndjson';
+  if (streaming) res.writeHead(200, {'Content-Type':'application/x-ndjson', 'Cache-Control':'no-store'});
+  return {
+    stage(stage) { if (streaming) res.write(JSON.stringify({stage}) + '\n'); },
+    finish(project) { if (streaming) res.end(JSON.stringify({project}) + '\n'); else json(res,200,project); }
+  };
+}
 async function match(req, res) {
   const body = await readBody(req, 1024 * 1024);
   let input;
@@ -203,7 +213,10 @@ async function match(req, res) {
   if (project.review && JSON.stringify(report) === JSON.stringify(project.report)) return json(res, 200, projectInfo(project));
   project.busy = true;
   try {
-    const checked = reviewLocal(report, suppliers);
+    const progress = projectResponse(req,res);
+    progress.stage(2);
+    const checked = reviewLocal(report, suppliers, progress.stage);
+    progress.stage(4);
     const review = project.mode === 'live' ? await provider(() => reviewLive(report, suppliers, checked)) : checked;
     for(const part of review.parts) {
       for(const candidate of [...part.candidates,...part.others]) {
@@ -212,7 +225,7 @@ async function match(req, res) {
       }
     }
     Object.assign(project, {report,review,version:project.version + 1,lastUsed:Date.now()});
-    json(res, 200, projectInfo(project));
+    progress.finish(projectInfo(project));
   } finally { project.busy = false; }
 }
 async function readJson(req, limit=128*1024) {
@@ -286,7 +299,7 @@ export const server = http.createServer(async (req, res) => {
   } catch (err) {
     if (!err.status) console.error('Request failed:', err.name, err.message);
     if (!res.headersSent) json(res, err.status ?? 500, {error:err.status ? err.message : 'The request could not be completed.'});
-    else res.end();
+    else res.end(JSON.stringify({error:err.status ? err.message : 'The request could not be completed.'}) + '\n');
   }
 });
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

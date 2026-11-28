@@ -246,3 +246,9 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
 
 .pf-profile-record{margin:.7rem 0 .2rem;padding-left:1.2rem;font-size:.91rem;line-height:1.5}.pf-profile-record li+li{margin-top:.35rem}
 .pf-demo-choice{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:.87rem;cursor:pointer}.pf-demo-choice input{accent-color:#8d6c1f}.pf-c-flag.assumed{color:#74561b}
+
+.pf-port-distance{display:block;color:#565e56;font-size:.78rem;line-height:1.4;margin-top:.18rem}
+.pf-score strong{font-size:.82rem;line-height:1.25;padding:.34rem .64rem;border-radius:1rem;color:#494b47;background:#e7e6df;text-align:center}
+.pf-score[data-match="great"] strong{background:#d6e9dd;color:#214f38}
+.pf-score[data-match="good"] strong{background:#e1e9df;color:#334f3b}
+@media(max-width:520px){.pf-score strong{font-size:.72rem;padding:.3rem .45rem}.pf-score{max-width:6.6rem}}
