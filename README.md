@@ -46,42 +46,32 @@ Each shortlist card shows the share of approved technical requirements the works
 
 ### Architecture
 
+The drawing reader turns the uploaded files into a report for each part. The buyer can edit it before approving it for matching.
+
 ```mermaid
-flowchart TD
-    files["Buyer uploads · PDF / CSV / TXT"] --> reader["1 · Drawing reader agent"]
-    reader --> report["Editable report with page and row citations"]
-    report --> approval{"Buyer approves?"}
-    approval -->|Edit| report
-    approval -->|Approve| match["Node.js · check limits and rank workshops"]
-    directory[("50 supplier profiles and claims")] --> match
-    match --> review["2 · Supplier review agent"]
-    review --> five["Five clickable manufacturer profiles"]
-    five --> details["Fit report · evidence · bilingual enquiry"]
-    classDef model fill:#e1ebff,stroke:#425788,color:#142749
-    classDef buyer fill:#f7ead2,stroke:#98713a,color:#3c2e18
-    class reader,review model
-    class files,report,approval,five,details buyer
+flowchart LR
+    reader["Drawing reader"] --> buyer["Buyer review"]
+    buyer -->|Approve| checks["Machine checks"]
+    profiles[("Factory profiles")] --> checks
+    checks --> reviewer["Supplier reviewer"]
+    classDef agent fill:#e1ebff,stroke:#425788,color:#142749
+    class reader,reviewer agent
 ```
+
+The server checks machine limits and ranks workshops. The supplier reviewer explains the shortlist and drafts a Thai-English enquiry for each workshop.
 
 ### What the workshop receives
 
-The buyer controls the message and attachments. A private link lets the workshop reply, quote or update its availability. Each workshop can also add its own logo or photo.
-
 ```mermaid
-flowchart TD
-    operator["Operator issues private profile link"] --> editor["Manufacturer profile editor"]
-    editor -->|Upload or remove picture| pictures[("Manufacturer pictures on disk")]
-    pictures --> shortlist["Buyer shortlist"]
-    avatar["Default anonymous avatar"] -->|Picture missing| shortlist
-    shortlist --> fit["Manufacturer fit report"]
-    fit --> preview["Buyer previews enquiry and selects files"]
-    preview -->|Explicit send| thread["Project and supplier conversation"]
-    thread --> invite["Revocable supplier link"]
-    invite -->|Reply or submit quote| thread
-    thread --> workspace["Buyer compares quotes and capacity"]
-    classDef store fill:#dcefe7,stroke:#45775d,color:#193526
-    class pictures,thread store
+flowchart LR
+    message["Enquiry preview"] --> send["Buyer sends"]
+    files["Selected files"] --> send
+    send --> thread["Private conversation"]
+    thread --> quote["Quote"]
+    thread --> capacity["Capacity update"]
 ```
+
+The workshop can reply through its revocable link. The buyer can compare prices, lead times and availability across replies.
 
 ## Thai factory registration
 
