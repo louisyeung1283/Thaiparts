@@ -748,6 +748,8 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
 .pf-score-counts dd{font-weight:700;margin:0}
 @media(max-width:520px){.pf-c-card:has(.pf-score){grid-template-columns:36px minmax(0,1fr) auto 12px;gap:8px}.pf-c-card .pf-company-picture{width:36px;height:36px}.pf-score small{max-width:6rem;text-align:end}}
 
+.pf-demo-choice{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:.87rem;cursor:pointer}.pf-demo-choice input{accent-color:#8d6c1f}.pf-c-flag.assumed{color:#74561b}
+
 #buyer-assistant{padding:0;background:#fffdf8;color:#22231f;border:1px solid #aaa89c;border-radius:14px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 28px);box-shadow:0 20px 90px #1318124a}
 #buyer-assistant::backdrop{background:#15171665}
 #buyer-assistant[open]{display:flex;flex-direction:column}
@@ -1026,7 +1028,40 @@ function technicalRelevance(part, findings) {
   return {percent, total, ...counts};
 }
 
-return {technicalRelevance};
+// A buyer-visible what-if for precision machining. The signed-off report and the
+// evidence used for supplier communications stay separate from these assumptions.
+const routine = new Set(['length','height','width','diameter','radius','feature','hole_pattern','thread','tolerance','finish','roughness','fit']);
+function demoMachiningFit(part, candidate) {
+  if (candidate.classification !== 'candidate' || candidate.findings.some(f => f.status === 'outside' || f.machineLimit)) return candidate;
+  const claims = [...(candidate.summaryEvidence || []), ...candidate.findings.flatMap(f => f.evidence || [])];
+  const evidence = claims.map(c => c.label || '').join(' ');
+  const turns = /turning|lathe/i.test(evidence);
+  const mills = /mill(?:ing)?|machining cent(?:re|er)|profiling|pocketing/i.test(evidence);
+  if (!turns && !mills) return candidate;
+  const rows = new Map(part.requirements.map(r => [r.id, r]));
+  let assumed = 0;
+  const findings = candidate.findings.map(f => {
+    const r = rows.get(f.requirementId);
+    if (!r || !routine.has(r.kind) || !['likely','ask'].includes(f.status) || f.reasonCode || r.originalValue != null && String(r.value) !== String(r.originalValue)) return f;
+    const spec = r.label + ' ' + r.value;
+    if (/runout|flatness|straightness|concentric|perpendicular|parallelism|position tolerance|plating|anodi[sz]|coating|heat treat/i.test(spec)) return f;
+    if ((r.kind === 'fit' || /\bH[67]\b/.test(spec)) && !(turns && /journal|shaft|stem/i.test(spec))) return f;
+    if (/pocket|slot|keyway|flat\b|hole pattern|counterbor|tapp|drill/i.test(spec) && !mills) return f;
+    const first = Number(String(r.value).replaceAll(',','').match(/\d+(?:\.\d+)?/)?.[0]);
+    if (r.kind === 'roughness' && (!Number.isFinite(first) || first < 0.8)) return f;
+    if (['diameter','width','length','height','radius'].includes(r.kind) && (!Number.isFinite(first) || !['mm','millimetres','millimeters'].includes(String(r.unit).toLowerCase()) || first > (r.kind === 'diameter' ? 80 : 250))) return f;
+    if (r.kind === 'finish' && !/machined|deburr|chamfer|edges/i.test(spec)) return f;
+    assumed++;
+    return {...f,status:'assumed',reason:'The demo assumes a precision machining setup can produce this feature.',evidence:[],questionEn:'',questionTh:''};
+  });
+  if (!assumed) return candidate;
+  const relevance = technicalRelevance(part, findings.map(f => f.status === 'assumed' ? {...f,status:'supported'} : f));
+  relevance.supported -= assumed;
+  relevance.assumed = assumed;
+  return {...candidate,findings,relevance};
+}
+
+return {technicalRelevance,demoMachiningFit};
 })();
 bundled["src/matching.mjs"] = (() => {
 const {technicalRelevance} = bundled["public/relevance.js"];
@@ -2214,6 +2249,11 @@ const offline = (function makeOfflineContext(bundles, suppliers, {briefLimit, cu
 bundled["public/language.js"] = (() => {
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+"Assumed for demo":"สมมติว่าทำได้สำหรับเดโม",
+"Use demo assumptions":"ใช้สมมติฐานสำหรับเดโม",
+"Demo relevance":"คะแนนตามสมมติฐาน",
+"The demo assumes a precision machining setup can produce this feature.":"สมมติฐานสำหรับเดโมคือเครื่องจักรความแม่นยำสูงสามารถผลิตลักษณะนี้ได้",
+"This scenario gives full credit to assumed machining capabilities. Published evidence is counted separately. Switch off demo assumptions to see the evidence-only score.":"สถานการณ์จำลองให้คะแนนเต็มสำหรับข้อกำหนดที่สมมติว่าทำได้ โดยแยกหลักฐานเผยแพร่ไว้ต่างหาก ปิดสมมติฐานเพื่อดูคะแนนตามหลักฐานจริง",
   "Quotation and capacity":"ใบเสนอราคาและกำลังการผลิต",
 "Manufacturer workspace":"พื้นที่สำหรับผู้ผลิต",
 "Sample buyer enquiry":"ตัวอย่างคำขอใบเสนอราคา",
@@ -5029,13 +5069,14 @@ function mountReport(root, {report, files, mode, onApprove, onBack, onChange, fi
 return {revisionLabel,focalRequirement,mountReport};
 })();
 bundled["public/comparison.js"] = (() => {
-const {technicalRelevance} = bundled["public/relevance.js"];
+const {technicalRelevance, demoMachiningFit} = bundled["public/relevance.js"];
 const {capabilitySummary} = bundled["public/capabilities.js"];
 const {focalRequirement, revisionLabel} = bundled["public/report.js"];
 const {showDrawer} = bundled["public/drawer.js"];
 
 const statusText = {
   supported: "Supported by published evidence",
+  assumed: "Assumed for demo",
   likely: "Likely process fit",
   reference: "Drawing reference",
   ask: "Ask the factory",
@@ -5119,9 +5160,9 @@ function relevanceDetails(score) {
     details.append(el("p", "", "No technical requirements to score"));
     return details;
   }
-  details.append(el("p", "", "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
+  details.append(el("p", "", score.assumed ? "This scenario gives full credit to assumed machining capabilities. Published evidence is counted separately. Switch off demo assumptions to see the evidence-only score." : "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
   const list = el("dl", "pf-score-counts");
-  for (const [status, label] of [["supported","Published evidence"], ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
+  for (const [status, label] of [["supported","Published evidence"], ...(score.assumed ? [["assumed","Assumed for demo"]] : []), ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
     const item = el("div");
     item.append(el("dt", "", label), el("dd", "", score[status]));
     list.append(item);
@@ -5197,7 +5238,7 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
       const link = externalLink(evidence.label || "Published claim", evidence.url);
       if (link) sources.append(link);
     }
-    if (!sources.children.length && finding.status !== 'reference') {
+    if (!sources.children.length && !['reference','assumed'].includes(finding.status)) {
       const link = externalLink("View supplier profile", candidate.sourceUrl);
       if (link) sources.append(link);
     }
@@ -5452,7 +5493,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
   return section;
 }
 
-function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled, onRecipientPreview) {
+function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled, onRecipientPreview, evidenceCandidate=candidate) {
   const card = el("article", "pf-c-card" + (excluded ? " pf-c-excluded" : ""));
   const title = el("div", "pf-c-card-title");
   const name = el("h3", "", candidate.name);
@@ -5464,8 +5505,8 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   picture.src = picturesEnabled ? "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture" : fallback;
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
-    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview),
-    ask:onAsk && !excluded ? host => onAsk(candidate, host) : undefined
+    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, evidenceCandidate, files, fileUrl, onContact, onRecipientPreview),
+    ask:onAsk && !excluded ? host => onAsk(evidenceCandidate, host) : undefined
   }));
   openReport.setAttribute("aria-label", "View fit report for " + candidate.name);
   openReport.setAttribute("aria-haspopup", "dialog");
@@ -5475,7 +5516,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   if (!excluded) {
     const score = candidate.relevance ?? technicalRelevance(part, candidate.findings || []);
     const metric = el("span", "pf-score");
-    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", "Technical relevance"));
+    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", score.assumed ? "Demo relevance" : "Technical relevance"));
     if (score.percent === null) metric.title = "No technical requirements to score";
     card.append(metric);
     openReport.setAttribute("aria-describedby", metric.id = "relevance-" + candidate.supplierId);
@@ -5497,6 +5538,7 @@ function mountComparison(root, {report, review, files, mode, onEdit, onRematch, 
   header.append(heading,actions);
   const switcher = el("nav", "pf-c-tabs");
   switcher.setAttribute("aria-label", "Compare factories by part");
+  let demoAssumptions = mode === "sample";
   const content = el("div", "pf-c-content");
   const choose = id => {
     const part = report.parts.find(p => p.id === id);
@@ -5512,7 +5554,17 @@ function mountComparison(root, {report, review, files, mode, onEdit, onRematch, 
     const quantity = part.requirements.find(r => r.kind === "quantity")?.value;
     summary.append(el("h2", "", "Shortlisted manufacturers"), el("p", "pf-c-meta", [part.id, revisionLabel(part.revision), quantity ? quantity + " pieces" : "", count + (count === 1 ? " manufacturer" : " manufacturers")].filter(Boolean).join(" · ")));
     content.append(summary);
-    for (const candidate of found.candidates) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled, onRecipientPreview));
+    const scenarios = found.candidates.map(original => ({original, scenario:demoMachiningFit(part,original)}));
+    if (scenarios.some(row => row.original !== row.scenario)) {
+      const label = el("label","pf-demo-choice");
+      const toggle = el("input");
+      toggle.type = "checkbox"; toggle.checked = demoAssumptions;
+      toggle.onchange = () => { demoAssumptions = toggle.checked; choose(id); content.querySelector(".pf-demo-choice input")?.focus(); };
+      label.append(toggle,el("span","","Use demo assumptions"));
+      content.append(label);
+    }
+    if (demoAssumptions) scenarios.sort((a,b)=>(b.scenario.relevance?.percent ?? 0)-(a.scenario.relevance?.percent ?? 0));
+    for (const {original,scenario} of scenarios) content.append(candidateCard(root, part, demoAssumptions ? scenario : original, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled, onRecipientPreview, original));
     if (count < 5) {
       const conflicts = found.others.filter(c => c.classification === "outside").length;
       const explanation = conflicts ? conflicts + (conflicts === 1 ? " workshop exceeds" : " workshops exceed") + " a published limit for this part." : "The directory contains " + (count + found.others.length) + " reviewed profiles.";

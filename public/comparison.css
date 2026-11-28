@@ -243,3 +243,5 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
 .pf-score-counts div{display:flex;justify-content:space-between;gap:.5rem;font-size:.85rem}
 .pf-score-counts dd{font-weight:700;margin:0}
 @media(max-width:520px){.pf-c-card:has(.pf-score){grid-template-columns:36px minmax(0,1fr) auto 12px;gap:8px}.pf-c-card .pf-company-picture{width:36px;height:36px}.pf-score small{max-width:6rem;text-align:end}}
+
+.pf-demo-choice{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:.87rem;cursor:pointer}.pf-demo-choice input{accent-color:#8d6c1f}.pf-c-flag.assumed{color:#74561b}

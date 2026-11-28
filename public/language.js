@@ -1,5 +1,10 @@
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+"Assumed for demo":"สมมติว่าทำได้สำหรับเดโม",
+"Use demo assumptions":"ใช้สมมติฐานสำหรับเดโม",
+"Demo relevance":"คะแนนตามสมมติฐาน",
+"The demo assumes a precision machining setup can produce this feature.":"สมมติฐานสำหรับเดโมคือเครื่องจักรความแม่นยำสูงสามารถผลิตลักษณะนี้ได้",
+"This scenario gives full credit to assumed machining capabilities. Published evidence is counted separately. Switch off demo assumptions to see the evidence-only score.":"สถานการณ์จำลองให้คะแนนเต็มสำหรับข้อกำหนดที่สมมติว่าทำได้ โดยแยกหลักฐานเผยแพร่ไว้ต่างหาก ปิดสมมติฐานเพื่อดูคะแนนตามหลักฐานจริง",
   "Quotation and capacity":"ใบเสนอราคาและกำลังการผลิต",
 "Manufacturer workspace":"พื้นที่สำหรับผู้ผลิต",
 "Sample buyer enquiry":"ตัวอย่างคำขอใบเสนอราคา",

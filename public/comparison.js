@@ -1,10 +1,11 @@
-import {technicalRelevance} from './relevance.js';
+import {technicalRelevance, demoMachiningFit} from './relevance.js';
 import {capabilitySummary} from './capabilities.js';
 import {focalRequirement, revisionLabel} from './report.js';
 import {showDrawer} from './drawer.js';
 
 const statusText = {
   supported: "Supported by published evidence",
+  assumed: "Assumed for demo",
   likely: "Likely process fit",
   reference: "Drawing reference",
   ask: "Ask the factory",
@@ -88,9 +89,9 @@ function relevanceDetails(score) {
     details.append(el("p", "", "No technical requirements to score"));
     return details;
   }
-  details.append(el("p", "", "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
+  details.append(el("p", "", score.assumed ? "This scenario gives full credit to assumed machining capabilities. Published evidence is counted separately. Switch off demo assumptions to see the evidence-only score." : "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
   const list = el("dl", "pf-score-counts");
-  for (const [status, label] of [["supported","Published evidence"], ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
+  for (const [status, label] of [["supported","Published evidence"], ...(score.assumed ? [["assumed","Assumed for demo"]] : []), ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
     const item = el("div");
     item.append(el("dt", "", label), el("dd", "", score[status]));
     list.append(item);
@@ -166,7 +167,7 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
       const link = externalLink(evidence.label || "Published claim", evidence.url);
       if (link) sources.append(link);
     }
-    if (!sources.children.length && finding.status !== 'reference') {
+    if (!sources.children.length && !['reference','assumed'].includes(finding.status)) {
       const link = externalLink("View supplier profile", candidate.sourceUrl);
       if (link) sources.append(link);
     }
@@ -421,7 +422,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
   return section;
 }
 
-function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled, onRecipientPreview) {
+function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled, onRecipientPreview, evidenceCandidate=candidate) {
   const card = el("article", "pf-c-card" + (excluded ? " pf-c-excluded" : ""));
   const title = el("div", "pf-c-card-title");
   const name = el("h3", "", candidate.name);
@@ -433,8 +434,8 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   picture.src = picturesEnabled ? "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture" : fallback;
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
-    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview),
-    ask:onAsk && !excluded ? host => onAsk(candidate, host) : undefined
+    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, evidenceCandidate, files, fileUrl, onContact, onRecipientPreview),
+    ask:onAsk && !excluded ? host => onAsk(evidenceCandidate, host) : undefined
   }));
   openReport.setAttribute("aria-label", "View fit report for " + candidate.name);
   openReport.setAttribute("aria-haspopup", "dialog");
@@ -444,7 +445,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   if (!excluded) {
     const score = candidate.relevance ?? technicalRelevance(part, candidate.findings || []);
     const metric = el("span", "pf-score");
-    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", "Technical relevance"));
+    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", score.assumed ? "Demo relevance" : "Technical relevance"));
     if (score.percent === null) metric.title = "No technical requirements to score";
     card.append(metric);
     openReport.setAttribute("aria-describedby", metric.id = "relevance-" + candidate.supplierId);
@@ -466,6 +467,7 @@ export function mountComparison(root, {report, review, files, mode, onEdit, onRe
   header.append(heading,actions);
   const switcher = el("nav", "pf-c-tabs");
   switcher.setAttribute("aria-label", "Compare factories by part");
+  let demoAssumptions = mode === "sample";
   const content = el("div", "pf-c-content");
   const choose = id => {
     const part = report.parts.find(p => p.id === id);
@@ -481,7 +483,17 @@ export function mountComparison(root, {report, review, files, mode, onEdit, onRe
     const quantity = part.requirements.find(r => r.kind === "quantity")?.value;
     summary.append(el("h2", "", "Shortlisted manufacturers"), el("p", "pf-c-meta", [part.id, revisionLabel(part.revision), quantity ? quantity + " pieces" : "", count + (count === 1 ? " manufacturer" : " manufacturers")].filter(Boolean).join(" · ")));
     content.append(summary);
-    for (const candidate of found.candidates) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled, onRecipientPreview));
+    const scenarios = found.candidates.map(original => ({original, scenario:demoMachiningFit(part,original)}));
+    if (scenarios.some(row => row.original !== row.scenario)) {
+      const label = el("label","pf-demo-choice");
+      const toggle = el("input");
+      toggle.type = "checkbox"; toggle.checked = demoAssumptions;
+      toggle.onchange = () => { demoAssumptions = toggle.checked; choose(id); content.querySelector(".pf-demo-choice input")?.focus(); };
+      label.append(toggle,el("span","","Use demo assumptions"));
+      content.append(label);
+    }
+    if (demoAssumptions) scenarios.sort((a,b)=>(b.scenario.relevance?.percent ?? 0)-(a.scenario.relevance?.percent ?? 0));
+    for (const {original,scenario} of scenarios) content.append(candidateCard(root, part, demoAssumptions ? scenario : original, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled, onRecipientPreview, original));
     if (count < 5) {
       const conflicts = found.others.filter(c => c.classification === "outside").length;
       const explanation = conflicts ? conflicts + (conflicts === 1 ? " workshop exceeds" : " workshops exceed") + " a published limit for this part." : "The directory contains " + (count + found.others.length) + " reviewed profiles.";

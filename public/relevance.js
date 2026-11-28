@@ -19,3 +19,36 @@ export function technicalRelevance(part, findings) {
   const percent = total ? Math.round(100 * (counts.supported + counts.likely / 2) / total) : null;
   return {percent, total, ...counts};
 }
+
+// A buyer-visible what-if for precision machining. The signed-off report and the
+// evidence used for supplier communications stay separate from these assumptions.
+const routine = new Set(['length','height','width','diameter','radius','feature','hole_pattern','thread','tolerance','finish','roughness','fit']);
+export function demoMachiningFit(part, candidate) {
+  if (candidate.classification !== 'candidate' || candidate.findings.some(f => f.status === 'outside' || f.machineLimit)) return candidate;
+  const claims = [...(candidate.summaryEvidence || []), ...candidate.findings.flatMap(f => f.evidence || [])];
+  const evidence = claims.map(c => c.label || '').join(' ');
+  const turns = /turning|lathe/i.test(evidence);
+  const mills = /mill(?:ing)?|machining cent(?:re|er)|profiling|pocketing/i.test(evidence);
+  if (!turns && !mills) return candidate;
+  const rows = new Map(part.requirements.map(r => [r.id, r]));
+  let assumed = 0;
+  const findings = candidate.findings.map(f => {
+    const r = rows.get(f.requirementId);
+    if (!r || !routine.has(r.kind) || !['likely','ask'].includes(f.status) || f.reasonCode || r.originalValue != null && String(r.value) !== String(r.originalValue)) return f;
+    const spec = r.label + ' ' + r.value;
+    if (/runout|flatness|straightness|concentric|perpendicular|parallelism|position tolerance|plating|anodi[sz]|coating|heat treat/i.test(spec)) return f;
+    if ((r.kind === 'fit' || /\bH[67]\b/.test(spec)) && !(turns && /journal|shaft|stem/i.test(spec))) return f;
+    if (/pocket|slot|keyway|flat\b|hole pattern|counterbor|tapp|drill/i.test(spec) && !mills) return f;
+    const first = Number(String(r.value).replaceAll(',','').match(/\d+(?:\.\d+)?/)?.[0]);
+    if (r.kind === 'roughness' && (!Number.isFinite(first) || first < 0.8)) return f;
+    if (['diameter','width','length','height','radius'].includes(r.kind) && (!Number.isFinite(first) || !['mm','millimetres','millimeters'].includes(String(r.unit).toLowerCase()) || first > (r.kind === 'diameter' ? 80 : 250))) return f;
+    if (r.kind === 'finish' && !/machined|deburr|chamfer|edges/i.test(spec)) return f;
+    assumed++;
+    return {...f,status:'assumed',reason:'The demo assumes a precision machining setup can produce this feature.',evidence:[],questionEn:'',questionTh:''};
+  });
+  if (!assumed) return candidate;
+  const relevance = technicalRelevance(part, findings.map(f => f.status === 'assumed' ? {...f,status:'supported'} : f));
+  relevance.supported -= assumed;
+  relevance.assumed = assumed;
+  return {...candidate,findings,relevance};
+}
