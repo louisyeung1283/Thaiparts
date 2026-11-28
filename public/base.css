@@ -85,3 +85,9 @@ dialog.tp-drawer[open] {
 @media(min-width:790px){.upload-wrap h1,.upload-wrap>.u-intro{max-width:72%}}
 @media(max-width:789px){.upload-wrap::before{display:none}}
 @media(max-width:620px){.topbar-content{gap:10px}.topbar #nav{column-gap:10px;row-gap:0}.topbar #nav a,.topbar #nav button{font-size:12px}}
+
+.site-language{flex:none;color:#f7f3e9;background:#252521;border:1px solid #69685c;border-radius:5px;padding:6px 7px;font:600 13px/1.25 var(--sans);cursor:pointer}
+.topbar-content>#nav{margin-left:auto}
+html[lang=th] :is(.pf-hero-lead h1,.u-eyebrow,.cap-page h1,.pf-c-titlebar h1,.upload-wrap h1,.pr-screen h1){letter-spacing:normal;line-height:1.35}
+html[lang=th] .pf-landing{font-family:Tahoma,'Leelawadee UI',Arial,sans-serif}
+@media(max-width:650px){.topbar-content{height:auto;min-height:60px;flex-wrap:wrap;padding:8px 0;column-gap:10px;row-gap:4px}.topbar-content>#nav{order:3;width:100%;justify-content:flex-start}.topbar-content>.site-language{margin-left:auto}}

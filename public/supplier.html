@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="/conversations.css">
   <script type="module">
     import { mountSupplierPortal } from './conversations.js';
+    import {installLanguagePicker} from './language.js';
+    installLanguagePicker();
     mountSupplierPortal(document.getElementById('supplier'));
     window.addEventListener('hashchange',()=>location.reload());
   </script>

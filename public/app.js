@@ -1,3 +1,4 @@
+import {installLanguagePicker} from './language.js';
 import {manufacturerStart} from './capabilities.js';
 import { mountConversations } from './conversations.js';
 import { mountProcesses } from './processes.js';
@@ -8,6 +9,8 @@ import { openThaiSpecification } from './specification.js';
 import { mountLanding } from './landing.js';
 import { mountReport } from './report.js';
 import { mountComparison } from './comparison.js';
+
+installLanguagePicker();
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');

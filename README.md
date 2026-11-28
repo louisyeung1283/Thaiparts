@@ -21,6 +21,8 @@ Built for the TSIN × Codex hackathon at Imperial College London.
 | 30–45 s | Select **Approve & compare factories**, then the label cover. Open a workshop and check which published capability earned it a place on the shortlist. |
 | 45–60 s | Select **Preview enquiry**. Read the question the workshop will receive in Thai and English, then tick the files you would attach. |
 
+The language selector in the header switches the buyer and manufacturer interfaces between English and Thai. It remembers the selection in this browser. Drawings, source evidence and messages retain their original wording.
+
 ## Confidentiality
 
 Uploading a drawing does not share it with a manufacturer. In live mode, OpenAI processes the buyer's brief and files. The buyer chooses which requirements and original files to send to each workshop. Anyone with the supplier link can read that conversation and open its attachments in full.

@@ -34,7 +34,7 @@ export function openAssistant({ask, navigate, live, thread, supplier, host}) {
   function suggestions() {
     const box=document.createElement('div');box.className='as-prompts';
     const prompts=supplier?['Which processes does this workshop offer?','Where are they based?','Is production capacity confirmed?']:['How do I prepare a Thai document?','Where is Jinpao based?','How do I compare quotes?'];
-    for(const q of prompts){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{field.value=q;form.requestSubmit()};box.append(b);}log.append(box);
+    for(const q of prompts){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{field.value=live?b.textContent:q;form.requestSubmit()};box.append(b);}log.append(box);
   }
   for(const m of messages) add(m.role,m.text,m);
   if(!messages.length) suggestions();
