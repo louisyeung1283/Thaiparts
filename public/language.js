@@ -1,5 +1,15 @@
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+  "Quotation and capacity":"ใบเสนอราคาและกำลังการผลิต",
+"Manufacturer workspace":"พื้นที่สำหรับผู้ผลิต",
+"Sample buyer enquiry":"ตัวอย่างคำขอใบเสนอราคา",
+"View as manufacturer":"ดูในมุมมองของผู้ผลิต",
+"Preview only. Replies, quotes and capacity updates stay on this page.":"หน้านี้เป็นตัวอย่าง ข้อความตอบกลับ ใบเสนอราคา และข้อมูลกำลังการผลิตจะแสดงเฉพาะในหน้านี้",
+"Preview reply":"ดูตัวอย่างข้อความตอบกลับ",
+"Preview quote":"ดูตัวอย่างใบเสนอราคา",
+"Preview capacity":"ดูตัวอย่างข้อมูลกำลังการผลิต",
+"Example workshop":"โรงงานตัวอย่าง",
+"Bearing housing":"ตัวเรือนแบริ่ง",
   "Find a Thai manufacturer for your part.": "หาโรงงานไทยที่ผลิตชิ้นส่วนของคุณได้",
   "Upload your drawings, compare workshops and request a quote in Thai or English.": "อัปโหลดแบบชิ้นงาน เปรียบเทียบโรงงาน และขอใบเสนอราคาเป็นภาษาไทยหรืออังกฤษ",
   "Pause animation": "หยุดภาพเคลื่อนไหวชั่วคราว",
@@ -399,7 +409,7 @@ function translated(text) {
   return text;
 }
 
-export function installLanguagePicker() {
+export function installLanguagePicker(defaultLanguage = 'en') {
   const header=document.querySelector('.topbar-content');
   if(!header || header.querySelector('[data-language]'))return;
   const select=document.createElement('select');select.dataset.language='';select.setAttribute('translate','no');
@@ -407,8 +417,8 @@ export function installLanguagePicker() {
   select.add(new Option('English','en'));select.add(new Option('ไทย','th'));
   header.append(select);
   const key='thaiparts.language', originalText=new WeakMap(), originalAttrs=new WeakMap();
-  let language='en';
-  try{if(localStorage.getItem(key)==='th')language='th';}catch{}
+  let language=defaultLanguage;
+  try{const saved=localStorage.getItem(key);if(saved==='th'||saved==='en')language=saved;}catch{}
   // Leave source previews, original messages, company names and form contents alone.
   const unchanged='[translate="no"],script,style,textarea,pre,code,.pr-table,.pr-line,.chat-text,.pr-cited-row,.pr-page-image,.pf-c-language p,.chat-message-body,.as-buyer p,.as-assistant p,.pf-c-card-title h3,.pc-name,.chat-body,.u-filename,.pf-file-name,.cap-summary dd';
   const attrs=['placeholder','title','aria-label'];

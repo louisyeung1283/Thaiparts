@@ -212,7 +212,7 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
   }
 }
 
-function showPreview(root, part, candidate, files, fileUrl, onContact) {
+function showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview) {
   const d = dialog(root, "Enquiry preview", {kicker: part.id + " / Request for quotation", wide: true});
   const body = el("div", "pf-c-preview-body");
   const settings = el("aside", "pf-c-preview-settings");
@@ -278,6 +278,11 @@ function showPreview(root, part, candidate, files, fileUrl, onContact) {
   }
   if (otherCount) list.append(otherFiles);
   settings.append(list, originalNotice, el("p", "pf-c-meta", "Review the recipient, text and attachments before opening the conversation."));
+  if (onRecipientPreview) settings.append(button("View as manufacturer", "pf-c-btn pf-c-secondary", () => {
+    const selected=[...picks].filter(([,box])=>box.checked).map(([name])=>name);
+    d.close();
+    onRecipientPreview(part,candidate,selected);
+  }));
   if (onContact) {
     const open=button('Open supplier conversation','pf-c-btn pf-c-primary',()=>{
       const initialFiles=[...picks].filter(([,box])=>box.checked).map(([name])=>name);
@@ -416,7 +421,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
   return section;
 }
 
-function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled) {
+function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled, onRecipientPreview) {
   const card = el("article", "pf-c-card" + (excluded ? " pf-c-excluded" : ""));
   const title = el("div", "pf-c-card-title");
   const name = el("h3", "", candidate.name);
@@ -428,7 +433,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   picture.src = picturesEnabled ? "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture" : fallback;
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
-    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact),
+    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview),
     ask:onAsk && !excluded ? host => onAsk(candidate, host) : undefined
   }));
   openReport.setAttribute("aria-label", "View fit report for " + candidate.name);
@@ -449,7 +454,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   return card;
 }
 
-export function mountComparison(root, {report, review, files, mode, onEdit, onRematch, fileUrl, onDocument, onQuotations, onAsk, onContact, initialPartId, picturesEnabled=false}) {
+export function mountComparison(root, {report, review, files, mode, onEdit, onRematch, fileUrl, onDocument, onQuotations, onAsk, onContact, onRecipientPreview, initialPartId, picturesEnabled=false}) {
   const section = el("section", "pf-c-screen");
   const header = el("header", "pf-c-titlebar");
   const heading = el("div");
@@ -476,7 +481,7 @@ export function mountComparison(root, {report, review, files, mode, onEdit, onRe
     const quantity = part.requirements.find(r => r.kind === "quantity")?.value;
     summary.append(el("h2", "", "Shortlisted manufacturers"), el("p", "pf-c-meta", [part.id, revisionLabel(part.revision), quantity ? quantity + " pieces" : "", count + (count === 1 ? " manufacturer" : " manufacturers")].filter(Boolean).join(" · ")));
     content.append(summary);
-    for (const candidate of found.candidates) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled));
+    for (const candidate of found.candidates) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled, onRecipientPreview));
     if (count < 5) {
       const conflicts = found.others.filter(c => c.classification === "outside").length;
       const explanation = conflicts ? conflicts + (conflicts === 1 ? " workshop exceeds" : " workshops exceed") + " a published limit for this part." : "The directory contains " + (count + found.others.length) + " reviewed profiles.";
@@ -521,7 +526,7 @@ export function mountComparison(root, {report, review, files, mode, onEdit, onRe
     const outside = found.others.filter(c => c.classification === "outside");
     if (outside.length) {
       content.append(el("h2", "pf-c-subhead", "Outside published limits"));
-      for (const candidate of outside) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, true, onContact, onAsk, picturesEnabled));
+      for (const candidate of outside) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, true, onContact, onAsk, picturesEnabled, onRecipientPreview));
     }
     const remaining = found.others.filter(c => c.classification !== "outside");
     if (remaining.length) {
@@ -532,7 +537,7 @@ export function mountComparison(root, {report, review, files, mode, onEdit, onRe
         const line = el("div");
         line.append(el("strong", "", candidate.name), el("small", "", candidate.classification === "unlisted" ? "No relevant process evidence recorded" : "Further clarification needed"));
         row.append(line, button("Inspect evidence ↗", "pf-c-textbtn", () => showEvidence(root, part, candidate)));
-        if (candidate.classification !== "unlisted") row.append(button("Preview enquiry ↗", "pf-c-textbtn", () => showPreview(root, part, candidate, files, fileUrl, onContact)));
+        if (candidate.classification !== "unlisted") row.append(button("Preview enquiry ↗", "pf-c-textbtn", () => showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview)));
         more.append(row);
       }
       content.append(more);

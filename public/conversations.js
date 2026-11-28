@@ -105,7 +105,7 @@ function chatMessageNode(message, data, isBuyer, api, error, buyerFileUrl) {
   return article;
 }
 
-function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],initialMessage='',onSent,onWorkspaceChange}) {
+function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],initialMessage='',onSent,onWorkspaceChange,preview=false}) {
   let lastRevision=-1, stopped=false, busy=false, requestKey=null, requestBody='', firstLoad=true;
   const drawn=new Set();
   const title=chatEl('h2',buyer?candidate.name:'Supplier conversation');
@@ -130,7 +130,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
     });
     controls.append(insert);
   }
-  const send=chatEl('button',buyer?'Send message':'Send reply','chat-button chat-primary'); send.type='submit'; send.disabled=true;
+  const send=chatEl('button',buyer?'Send message':preview?'Preview reply':'Send reply','chat-button chat-primary'); send.type='submit'; send.disabled=true;
   controls.append(send);
   composer.append(chatLabel('Message',textarea));
   if (buyer) {
@@ -209,7 +209,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
       timeline.append(chatMessageNode(message,data,buyer,api,error,file=>'/api/projects/'+encodeURIComponent(project.projectId)+'/files/'+encodeURIComponent(file)));
       if (message.commercial) commercialUpdate=true;
     }
-    if (readingLatest) timeline.scrollTop=timeline.scrollHeight;
+    if (readingLatest && (buyer || !firstLoad)) timeline.scrollTop=timeline.scrollHeight;
     if (!firstLoad && commercialUpdate) onWorkspaceChange?.();
     firstLoad=false;
     composer.hidden=false;
@@ -247,9 +247,11 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
     onSent?.();
   };
   const refreshButton=chatButton('Refresh conversation',refresh);
-  header.append(title,subtitle,refreshButton);
+  header.append(title,subtitle);
+  if (!preview) header.append(refreshButton);
   const offers=chatEl('div',null,'chat-offers');
   if (!buyer) {
+    offers.append(chatEl('h3','Quotation and capacity'));
     for (const [action,label,fields] of [['quote','Share quotation',quoteFields],['capacity','Share capacity',capacityFields]]) {
       const details=chatDisclosure(label);
       const form=chatEl('form',null,'chat-commercial');
@@ -261,7 +263,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
         const field=inputFor(key,type,isDate?new Date().toISOString().slice(0,10):'');
         field.name=key; field.required=isDate; inputs.append(chatLabel(name,field));
       }
-      const submit=chatEl('button',action==='quote'?'Send quote':'Send capacity','chat-button chat-primary');
+      const submit=chatEl('button',preview?(action==='quote'?'Preview quote':'Preview capacity'):(action==='quote'?'Send quote':'Send capacity'),'chat-button chat-primary');
       submit.type='submit'; form.append(inputs,submit); details.append(form); offers.append(details);
       let commercialKey='',commercialBody='';
       form.onsubmit=async event=>{
@@ -275,7 +277,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
   }
   composer.hidden=true; offers.hidden=true;
   timeline.append(empty); root.replaceChildren(header,errorBox,timeline,composer,buyer?invite:offers);
-  const timer=setInterval(()=>{ if (!document.hidden && !stopped) refresh(); },4000);
+  const timer=preview ? null : setInterval(()=>{ if (!document.hidden && !stopped) refresh(); },4000);
   refresh();
   return ()=>{stopped=true;clearInterval(timer);};
 }
@@ -330,6 +332,42 @@ export function mountConversations(container,{project,partId,supplierId,initialF
   layout.append(aside,room);shell.append(layout);loadSuppliers(supplierId);openRoom(true);recentList();
   return ()=>{disposed=true;stopRoom();};
 }
+export function mountManufacturerPreview(container, selection) {
+  const shell=chatEl('section',null,'chat-page chat-portal');
+  shell.append(chatEl('p','Manufacturer workspace','u-eyebrow'),chatEl('h1','Buyer enquiry'));
+  const note=chatEl('p','Preview only. Replies, quotes and capacity updates stay on this page.','chat-note');
+  const room=chatEl('section',null,'chat-room');
+  shell.append(note,room);
+  container.replaceChildren(shell);
+  const enquiry=selection ?? {
+    supplierName:'Example workshop',partName:'Bearing housing',partId:'HSG-01',files:[],
+    text:'ขอใบเสนอราคาสำหรับตัวเรือนแบริ่งอะลูมิเนียม 100 ชิ้น กรุณาระบุราคาต่อชิ้น ระยะเวลาผลิต และวิธีตรวจสอบขนาดรู\n\nPlease quote for 100 aluminium bearing housings. Include the unit price, lead time and how you would inspect the bore.'
+  };
+  const messages=[];
+  function append(role,text,files=[],commercial) {
+    messages.push({id:String(messages.length+1),role,text,files,commercial,requirements:[],at:new Date().toISOString()});
+  }
+  append('buyer',enquiry.text,enquiry.files.map(f=>f.name));
+  async function previewApi(action='',payload) {
+    if (action.startsWith('files/')) {
+      const name=decodeURIComponent(action.slice(6));
+      const file=enquiry.files.find(f=>f.name===name);
+      if (!file) throw new Error('File unavailable.');
+      const response=await fetch(file.url);
+      if (!response.ok) throw new Error('File unavailable.');
+      return response.blob();
+    }
+    if (action==='reply') append('supplier',payload.text.trim());
+    if (action==='quote' || action==='capacity') {
+      const kind=action==='quote'?'quotations':'capacity';
+      append('supplier','',[],{kind,record:payload.record});
+    }
+    return {supplierName:enquiry.supplierName,partName:enquiry.partName,partId:enquiry.partId,
+      live:false,revision:messages.length,messages};
+  }
+  return mountChatRoom(room,{api:previewApi,buyer:false,preview:true});
+}
+
 export function mountSupplierPortal(container) {
   const token=location.hash.slice(1);
   const shell=chatEl('section',null,'chat-page chat-portal');

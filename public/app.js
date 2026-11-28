@@ -1,6 +1,6 @@
 import {installLanguagePicker} from './language.js';
 import {manufacturerStart} from './capabilities.js';
-import { mountConversations } from './conversations.js';
+import { mountConversations, mountManufacturerPreview } from './conversations.js';
 import { mountProcesses } from './processes.js';
 import { openAssistant } from './assistant.js';
 import {closeDrawer} from './drawer.js';
@@ -18,6 +18,7 @@ const feedback = document.getElementById('feedback');
 const state = {config:{live:false}, project:null, draft:null, files:[], brief:'', homeDraft:{files:[],brief:''}, mode:'sample', screen:'home', pending:null};
 const sessionKey = 'thaiparts.project.v1';
 let conversationCleanup, contactSelection, selectedQuotePart;
+let enquiryPreview;
 let assistantThread={messages:[]};
 const draftKey = 'thaiparts.draft.v1';
 
@@ -56,6 +57,10 @@ function header() {
     if (state.screen==='processes') processesLink.setAttribute('aria-current','page');
     nav.append(processesLink,navLink('Register your Thai factory','manufacturers'));
     if (state.project) nav.append(navLink('Your project ↗',state.project.review ? 'compare' : 'report','nav-action'));
+  } else if (state.screen==='manufacturer-enquiry' || state.screen==='manufacturers') {
+    nav.append(navLink('Overview','home'),navLink('Register your Thai factory','manufacturers'),navLink('Sample buyer enquiry','manufacturer-enquiry'));
+    if (state.screen==='manufacturer-enquiry' && state.project?.review) nav.append(navLink('Back to comparison','compare'));
+    return;
   } else {
     const label = document.createElement('span');
     label.className = 'nav-label';
@@ -96,7 +101,7 @@ function saveDraft(report) {
   try { sessionStorage.setItem(draftKey, JSON.stringify({id:state.project.projectId,version:state.project.version,report:state.draft})); } catch {}
 }
 function setProject(project) {
-  if (state.project?.projectId!==project.projectId) {assistantThread={messages:[]}; contactSelection=undefined; selectedQuotePart=undefined;}
+  if (state.project?.projectId!==project.projectId) {assistantThread={messages:[]}; contactSelection=undefined; selectedQuotePart=undefined; enquiryPreview=undefined;}
   state.project = project;
   sessionStorage.setItem(sessionKey, project.projectId);
   saveDraft(project.report);
@@ -146,7 +151,12 @@ function compare(write) {
   changeScreen('compare',write);
   document.title = 'Factory comparison · thaiparts';
   mountComparison(app, {report:structuredClone(state.project.report), review:state.project.review,
-    picturesEnabled:state.config.messaging, initialPartId:selectedQuotePart, onQuotations:partId=>{selectedQuotePart=partId;return quotations();}, onAsk:assistantView, onContact:openBuyerConversation,
+    picturesEnabled:state.config.messaging, initialPartId:selectedQuotePart, onQuotations:partId=>{selectedQuotePart=partId;return quotations();}, onAsk:assistantView, onContact:openBuyerConversation, onRecipientPreview:(part,candidate,names)=>{
+      selectedQuotePart=part.id;
+      enquiryPreview={supplierName:candidate.name,partName:part.name,partId:part.id,
+        text:[candidate.enquiryTh,candidate.enquiryEn].filter(Boolean).join('\n\n'),files:names.map(name=>({name,url:fileUrl(name)}))};
+      location.hash='manufacturer-enquiry';
+    },
     onDocument:()=>openThaiSpecification(state.project.report,{approved:true,fileUrl,approvedTranslations:state.project.review.approvedTranslations}),
     files:state.project.files, mode:state.project.mode, fileUrl, onEdit:() => reportView(), onRematch:reviewReport});
 }
@@ -399,7 +409,14 @@ function upload(write) {
 function route() {
   state.pending = null;
   const hash = location.hash.slice(1);
-  if (hash === 'manufacturers') {changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app,state.config.messaging ? async data=>(await request('/api/manufacturer-applications',{
+  if (hash === 'manufacturer-enquiry') {
+    changeScreen('manufacturer-enquiry',false);
+    document.title='Buyer enquiry | thaiparts';
+    conversationCleanup=mountManufacturerPreview(app,enquiryPreview);
+    return;
+  }
+  if (hash === 'manufacturers') {
+    enquiryPreview=undefined;changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app,state.config.messaging ? async data=>(await request('/api/manufacturer-applications',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
   })).json() : null);}
   if (hash === 'new') {

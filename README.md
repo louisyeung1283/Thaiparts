@@ -71,6 +71,8 @@ flowchart LR
     thread --> capacity["Capacity update"]
 ```
 
+Open **Register your Thai factory → Sample buyer enquiry** for a manufacturer's view. From a part's **Preview enquiry**, choose the attachments and select **View as manufacturer** to try replying, quoting or reporting capacity in a local preview. The private supplier link opens the live conversation.
+
 The workshop can reply through its revocable link. The buyer can compare prices, lead times and availability across replies.
 
 ## Thai factory registration

@@ -889,7 +889,20 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
 .chat-recents{display:grid;gap:6px}
 .chat-recent{border:0;border-top:1px solid #d2cfc4;padding:8px 0;text-align:left;font-size:13px;background:transparent}
 .chat-error{color:#853c24;background:#fff1df;border-left:3px solid #ad6532;padding:8px 12px;overflow-wrap:anywhere}
-.chat-portal{max-width:900px}
+.chat-portal{max-width:1170px}
+.chat-portal .chat-room-header .chat-subtitle{grid-column:1}
+.chat-portal .chat-room-header{border-bottom:2px solid #b69b44}
+.chat-portal .chat-offers>h3{margin:0 0 4px}
+.chat-portal .chat-text{overflow-wrap:anywhere}
+@media(min-width:850px){
+  .chat-portal .chat-room{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);column-gap:28px;align-items:start}
+  .chat-portal .chat-room-header,.chat-portal .chat-error{grid-column:1/-1}
+  .chat-portal .chat-timeline,.chat-portal .chat-compose{grid-column:1}
+  .chat-portal .chat-offers{grid-column:2;grid-row:3/span 2;padding:16px;background:#f3f0e6;border-radius:8px}
+  .chat-portal .chat-timeline{grid-row:3}
+  .chat-portal .chat-compose{grid-row:4}
+}
+
 .chat-portal>.chat-room{margin-top:24px}
 .chat-offers{margin-top:18px}
 .chat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -2201,6 +2214,16 @@ const offline = (function makeOfflineContext(bundles, suppliers, {briefLimit, cu
 bundled["public/language.js"] = (() => {
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+  "Quotation and capacity":"ใบเสนอราคาและกำลังการผลิต",
+"Manufacturer workspace":"พื้นที่สำหรับผู้ผลิต",
+"Sample buyer enquiry":"ตัวอย่างคำขอใบเสนอราคา",
+"View as manufacturer":"ดูในมุมมองของผู้ผลิต",
+"Preview only. Replies, quotes and capacity updates stay on this page.":"หน้านี้เป็นตัวอย่าง ข้อความตอบกลับ ใบเสนอราคา และข้อมูลกำลังการผลิตจะแสดงเฉพาะในหน้านี้",
+"Preview reply":"ดูตัวอย่างข้อความตอบกลับ",
+"Preview quote":"ดูตัวอย่างใบเสนอราคา",
+"Preview capacity":"ดูตัวอย่างข้อมูลกำลังการผลิต",
+"Example workshop":"โรงงานตัวอย่าง",
+"Bearing housing":"ตัวเรือนแบริ่ง",
   "Find a Thai manufacturer for your part.": "หาโรงงานไทยที่ผลิตชิ้นส่วนของคุณได้",
   "Upload your drawings, compare workshops and request a quote in Thai or English.": "อัปโหลดแบบชิ้นงาน เปรียบเทียบโรงงาน และขอใบเสนอราคาเป็นภาษาไทยหรืออังกฤษ",
   "Pause animation": "หยุดภาพเคลื่อนไหวชั่วคราว",
@@ -2600,7 +2623,7 @@ function translated(text) {
   return text;
 }
 
-function installLanguagePicker() {
+function installLanguagePicker(defaultLanguage = 'en') {
   const header=document.querySelector('.topbar-content');
   if(!header || header.querySelector('[data-language]'))return;
   const select=document.createElement('select');select.dataset.language='';select.setAttribute('translate','no');
@@ -2608,8 +2631,8 @@ function installLanguagePicker() {
   select.add(new Option('English','en'));select.add(new Option('ไทย','th'));
   header.append(select);
   const key='thaiparts.language', originalText=new WeakMap(), originalAttrs=new WeakMap();
-  let language='en';
-  try{if(localStorage.getItem(key)==='th')language='th';}catch{}
+  let language=defaultLanguage;
+  try{const saved=localStorage.getItem(key);if(saved==='th'||saved==='en')language=saved;}catch{}
   // Leave source previews, original messages, company names and form contents alone.
   const unchanged='[translate="no"],script,style,textarea,pre,code,.pr-table,.pr-line,.chat-text,.pr-cited-row,.pr-page-image,.pf-c-language p,.chat-message-body,.as-buyer p,.as-assistant p,.pf-c-card-title h3,.pc-name,.chat-body,.u-filename,.pf-file-name,.cap-summary dd';
   const attrs=['placeholder','title','aria-label'];
@@ -3561,7 +3584,7 @@ function chatMessageNode(message, data, isBuyer, api, error, buyerFileUrl) {
   return article;
 }
 
-function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],initialMessage='',onSent,onWorkspaceChange}) {
+function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],initialMessage='',onSent,onWorkspaceChange,preview=false}) {
   let lastRevision=-1, stopped=false, busy=false, requestKey=null, requestBody='', firstLoad=true;
   const drawn=new Set();
   const title=chatEl('h2',buyer?candidate.name:'Supplier conversation');
@@ -3586,7 +3609,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
     });
     controls.append(insert);
   }
-  const send=chatEl('button',buyer?'Send message':'Send reply','chat-button chat-primary'); send.type='submit'; send.disabled=true;
+  const send=chatEl('button',buyer?'Send message':preview?'Preview reply':'Send reply','chat-button chat-primary'); send.type='submit'; send.disabled=true;
   controls.append(send);
   composer.append(chatLabel('Message',textarea));
   if (buyer) {
@@ -3665,7 +3688,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
       timeline.append(chatMessageNode(message,data,buyer,api,error,file=>'/api/projects/'+encodeURIComponent(project.projectId)+'/files/'+encodeURIComponent(file)));
       if (message.commercial) commercialUpdate=true;
     }
-    if (readingLatest) timeline.scrollTop=timeline.scrollHeight;
+    if (readingLatest && (buyer || !firstLoad)) timeline.scrollTop=timeline.scrollHeight;
     if (!firstLoad && commercialUpdate) onWorkspaceChange?.();
     firstLoad=false;
     composer.hidden=false;
@@ -3703,9 +3726,11 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
     onSent?.();
   };
   const refreshButton=chatButton('Refresh conversation',refresh);
-  header.append(title,subtitle,refreshButton);
+  header.append(title,subtitle);
+  if (!preview) header.append(refreshButton);
   const offers=chatEl('div',null,'chat-offers');
   if (!buyer) {
+    offers.append(chatEl('h3','Quotation and capacity'));
     for (const [action,label,fields] of [['quote','Share quotation',quoteFields],['capacity','Share capacity',capacityFields]]) {
       const details=chatDisclosure(label);
       const form=chatEl('form',null,'chat-commercial');
@@ -3717,7 +3742,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
         const field=inputFor(key,type,isDate?new Date().toISOString().slice(0,10):'');
         field.name=key; field.required=isDate; inputs.append(chatLabel(name,field));
       }
-      const submit=chatEl('button',action==='quote'?'Send quote':'Send capacity','chat-button chat-primary');
+      const submit=chatEl('button',preview?(action==='quote'?'Preview quote':'Preview capacity'):(action==='quote'?'Send quote':'Send capacity'),'chat-button chat-primary');
       submit.type='submit'; form.append(inputs,submit); details.append(form); offers.append(details);
       let commercialKey='',commercialBody='';
       form.onsubmit=async event=>{
@@ -3731,7 +3756,7 @@ function mountChatRoom(root,{api,buyer,part,candidate,project,initialFiles=[],in
   }
   composer.hidden=true; offers.hidden=true;
   timeline.append(empty); root.replaceChildren(header,errorBox,timeline,composer,buyer?invite:offers);
-  const timer=setInterval(()=>{ if (!document.hidden && !stopped) refresh(); },4000);
+  const timer=preview ? null : setInterval(()=>{ if (!document.hidden && !stopped) refresh(); },4000);
   refresh();
   return ()=>{stopped=true;clearInterval(timer);};
 }
@@ -3786,6 +3811,42 @@ function mountConversations(container,{project,partId,supplierId,initialFiles=[]
   layout.append(aside,room);shell.append(layout);loadSuppliers(supplierId);openRoom(true);recentList();
   return ()=>{disposed=true;stopRoom();};
 }
+function mountManufacturerPreview(container, selection) {
+  const shell=chatEl('section',null,'chat-page chat-portal');
+  shell.append(chatEl('p','Manufacturer workspace','u-eyebrow'),chatEl('h1','Buyer enquiry'));
+  const note=chatEl('p','Preview only. Replies, quotes and capacity updates stay on this page.','chat-note');
+  const room=chatEl('section',null,'chat-room');
+  shell.append(note,room);
+  container.replaceChildren(shell);
+  const enquiry=selection ?? {
+    supplierName:'Example workshop',partName:'Bearing housing',partId:'HSG-01',files:[],
+    text:'ขอใบเสนอราคาสำหรับตัวเรือนแบริ่งอะลูมิเนียม 100 ชิ้น กรุณาระบุราคาต่อชิ้น ระยะเวลาผลิต และวิธีตรวจสอบขนาดรู\n\nPlease quote for 100 aluminium bearing housings. Include the unit price, lead time and how you would inspect the bore.'
+  };
+  const messages=[];
+  function append(role,text,files=[],commercial) {
+    messages.push({id:String(messages.length+1),role,text,files,commercial,requirements:[],at:new Date().toISOString()});
+  }
+  append('buyer',enquiry.text,enquiry.files.map(f=>f.name));
+  async function previewApi(action='',payload) {
+    if (action.startsWith('files/')) {
+      const name=decodeURIComponent(action.slice(6));
+      const file=enquiry.files.find(f=>f.name===name);
+      if (!file) throw new Error('File unavailable.');
+      const response=await fetch(file.url);
+      if (!response.ok) throw new Error('File unavailable.');
+      return response.blob();
+    }
+    if (action==='reply') append('supplier',payload.text.trim());
+    if (action==='quote' || action==='capacity') {
+      const kind=action==='quote'?'quotations':'capacity';
+      append('supplier','',[],{kind,record:payload.record});
+    }
+    return {supplierName:enquiry.supplierName,partName:enquiry.partName,partId:enquiry.partId,
+      live:false,revision:messages.length,messages};
+  }
+  return mountChatRoom(room,{api:previewApi,buyer:false,preview:true});
+}
+
 function mountSupplierPortal(container) {
   const token=location.hash.slice(1);
   const shell=chatEl('section',null,'chat-page chat-portal');
@@ -3799,7 +3860,7 @@ function mountSupplierPortal(container) {
   window.addEventListener('pagehide',stop,{once:true});
 }
 
-return {mountConversations,mountSupplierPortal};
+return {mountConversations,mountManufacturerPreview,mountSupplierPortal};
 })();
 bundled["public/processes.js"] = (() => {
 const {capabilitySummary} = bundled["public/capabilities.js"];
@@ -5182,7 +5243,7 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
   }
 }
 
-function showPreview(root, part, candidate, files, fileUrl, onContact) {
+function showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview) {
   const d = dialog(root, "Enquiry preview", {kicker: part.id + " / Request for quotation", wide: true});
   const body = el("div", "pf-c-preview-body");
   const settings = el("aside", "pf-c-preview-settings");
@@ -5248,6 +5309,11 @@ function showPreview(root, part, candidate, files, fileUrl, onContact) {
   }
   if (otherCount) list.append(otherFiles);
   settings.append(list, originalNotice, el("p", "pf-c-meta", "Review the recipient, text and attachments before opening the conversation."));
+  if (onRecipientPreview) settings.append(button("View as manufacturer", "pf-c-btn pf-c-secondary", () => {
+    const selected=[...picks].filter(([,box])=>box.checked).map(([name])=>name);
+    d.close();
+    onRecipientPreview(part,candidate,selected);
+  }));
   if (onContact) {
     const open=button('Open supplier conversation','pf-c-btn pf-c-primary',()=>{
       const initialFiles=[...picks].filter(([,box])=>box.checked).map(([name])=>name);
@@ -5386,7 +5452,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
   return section;
 }
 
-function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled) {
+function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, onContact, onAsk, picturesEnabled, onRecipientPreview) {
   const card = el("article", "pf-c-card" + (excluded ? " pf-c-excluded" : ""));
   const title = el("div", "pf-c-card-title");
   const name = el("h3", "", candidate.name);
@@ -5398,7 +5464,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   picture.src = picturesEnabled ? "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture" : fallback;
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
-    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact),
+    fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview),
     ask:onAsk && !excluded ? host => onAsk(candidate, host) : undefined
   }));
   openReport.setAttribute("aria-label", "View fit report for " + candidate.name);
@@ -5419,7 +5485,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   return card;
 }
 
-function mountComparison(root, {report, review, files, mode, onEdit, onRematch, fileUrl, onDocument, onQuotations, onAsk, onContact, initialPartId, picturesEnabled=false}) {
+function mountComparison(root, {report, review, files, mode, onEdit, onRematch, fileUrl, onDocument, onQuotations, onAsk, onContact, onRecipientPreview, initialPartId, picturesEnabled=false}) {
   const section = el("section", "pf-c-screen");
   const header = el("header", "pf-c-titlebar");
   const heading = el("div");
@@ -5446,7 +5512,7 @@ function mountComparison(root, {report, review, files, mode, onEdit, onRematch, 
     const quantity = part.requirements.find(r => r.kind === "quantity")?.value;
     summary.append(el("h2", "", "Shortlisted manufacturers"), el("p", "pf-c-meta", [part.id, revisionLabel(part.revision), quantity ? quantity + " pieces" : "", count + (count === 1 ? " manufacturer" : " manufacturers")].filter(Boolean).join(" · ")));
     content.append(summary);
-    for (const candidate of found.candidates) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled));
+    for (const candidate of found.candidates) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, false, onContact, onAsk, picturesEnabled, onRecipientPreview));
     if (count < 5) {
       const conflicts = found.others.filter(c => c.classification === "outside").length;
       const explanation = conflicts ? conflicts + (conflicts === 1 ? " workshop exceeds" : " workshops exceed") + " a published limit for this part." : "The directory contains " + (count + found.others.length) + " reviewed profiles.";
@@ -5491,7 +5557,7 @@ function mountComparison(root, {report, review, files, mode, onEdit, onRematch, 
     const outside = found.others.filter(c => c.classification === "outside");
     if (outside.length) {
       content.append(el("h2", "pf-c-subhead", "Outside published limits"));
-      for (const candidate of outside) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, true, onContact, onAsk, picturesEnabled));
+      for (const candidate of outside) content.append(candidateCard(root, part, candidate, files, fileUrl, focus, true, onContact, onAsk, picturesEnabled, onRecipientPreview));
     }
     const remaining = found.others.filter(c => c.classification !== "outside");
     if (remaining.length) {
@@ -5502,7 +5568,7 @@ function mountComparison(root, {report, review, files, mode, onEdit, onRematch, 
         const line = el("div");
         line.append(el("strong", "", candidate.name), el("small", "", candidate.classification === "unlisted" ? "No relevant process evidence recorded" : "Further clarification needed"));
         row.append(line, button("Inspect evidence ↗", "pf-c-textbtn", () => showEvidence(root, part, candidate)));
-        if (candidate.classification !== "unlisted") row.append(button("Preview enquiry ↗", "pf-c-textbtn", () => showPreview(root, part, candidate, files, fileUrl, onContact)));
+        if (candidate.classification !== "unlisted") row.append(button("Preview enquiry ↗", "pf-c-textbtn", () => showPreview(root, part, candidate, files, fileUrl, onContact, onRecipientPreview)));
         more.append(row);
       }
       content.append(more);
@@ -5527,7 +5593,7 @@ return {mountComparison};
 bundled["public/app.js"] = (() => {
 const {installLanguagePicker} = bundled["public/language.js"];
 const {manufacturerStart} = bundled["public/capabilities.js"];
-const {mountConversations} = bundled["public/conversations.js"];
+const {mountConversations, mountManufacturerPreview} = bundled["public/conversations.js"];
 const {mountProcesses} = bundled["public/processes.js"];
 const {openAssistant} = bundled["public/assistant.js"];
 const {closeDrawer} = bundled["public/drawer.js"];
@@ -5545,6 +5611,7 @@ const feedback = document.getElementById('feedback');
 const state = {config:{live:false}, project:null, draft:null, files:[], brief:'', homeDraft:{files:[],brief:''}, mode:'sample', screen:'home', pending:null};
 const sessionKey = 'thaiparts.offline.project.v1';
 let conversationCleanup, contactSelection, selectedQuotePart;
+let enquiryPreview;
 let assistantThread={messages:[]};
 const draftKey = 'thaiparts.offline.draft.v1';
 
@@ -5583,6 +5650,10 @@ function header() {
     if (state.screen==='processes') processesLink.setAttribute('aria-current','page');
     nav.append(processesLink,navLink('Register your Thai factory','manufacturers'));
     if (state.project) nav.append(navLink('Your project ↗',state.project.review ? 'compare' : 'report','nav-action'));
+  } else if (state.screen==='manufacturer-enquiry' || state.screen==='manufacturers') {
+    nav.append(navLink('Overview','home'),navLink('Register your Thai factory','manufacturers'),navLink('Sample buyer enquiry','manufacturer-enquiry'));
+    if (state.screen==='manufacturer-enquiry' && state.project?.review) nav.append(navLink('Back to comparison','compare'));
+    return;
   } else {
     const label = document.createElement('span');
     label.className = 'nav-label';
@@ -5623,7 +5694,7 @@ function saveDraft(report) {
   try { offline.storage.setItem(draftKey, JSON.stringify({id:state.project.projectId,version:state.project.version,report:state.draft})); } catch {}
 }
 function setProject(project) {
-  if (state.project?.projectId!==project.projectId) {assistantThread={messages:[]}; contactSelection=undefined; selectedQuotePart=undefined;}
+  if (state.project?.projectId!==project.projectId) {assistantThread={messages:[]}; contactSelection=undefined; selectedQuotePart=undefined; enquiryPreview=undefined;}
   state.project = project;
   offline.storage.setItem(sessionKey, project.projectId);
   saveDraft(project.report);
@@ -5673,7 +5744,12 @@ function compare(write) {
   changeScreen('compare',write);
   document.title = 'Factory comparison · thaiparts';
   mountComparison(app, {report:structuredClone(state.project.report), review:state.project.review,
-    picturesEnabled:state.config.messaging, initialPartId:selectedQuotePart, onQuotations:partId=>{selectedQuotePart=partId;return quotations();}, onAsk:assistantView, onContact:openBuyerConversation,
+    picturesEnabled:state.config.messaging, initialPartId:selectedQuotePart, onQuotations:partId=>{selectedQuotePart=partId;return quotations();}, onAsk:assistantView, onContact:openBuyerConversation, onRecipientPreview:(part,candidate,names)=>{
+      selectedQuotePart=part.id;
+      enquiryPreview={supplierName:candidate.name,partName:part.name,partId:part.id,
+        text:[candidate.enquiryTh,candidate.enquiryEn].filter(Boolean).join('\n\n'),files:names.map(name=>({name,url:fileUrl(name)}))};
+      location.hash='manufacturer-enquiry';
+    },
     onDocument:()=>openThaiSpecification(state.project.report,{approved:true,fileUrl,approvedTranslations:state.project.review.approvedTranslations}),
     files:state.project.files, mode:state.project.mode, fileUrl, onEdit:() => reportView(), onRematch:reviewReport});
 }
@@ -5926,7 +6002,14 @@ function upload(write) {
 function route() {
   state.pending = null;
   const hash = location.hash.slice(1);
-  if (hash === 'manufacturers') {changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app,state.config.messaging ? async data=>(await request('/api/manufacturer-applications',{
+  if (hash === 'manufacturer-enquiry') {
+    changeScreen('manufacturer-enquiry',false);
+    document.title='Buyer enquiry | thaiparts';
+    conversationCleanup=mountManufacturerPreview(app,enquiryPreview);
+    return;
+  }
+  if (hash === 'manufacturers') {
+    enquiryPreview=undefined;changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app,state.config.messaging ? async data=>(await request('/api/manufacturer-applications',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
   })).json() : null);}
   if (hash === 'new') {
