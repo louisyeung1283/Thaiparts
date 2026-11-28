@@ -79,6 +79,16 @@ a{color:inherit}
 @media(max-width:420px){#nav .wide-nav{display:none}.upload-wrap{padding:28px 18px 50px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+dialog.tp-drawer[open] {
+  position:fixed; inset:12px 0 12px auto; margin:0; z-index:40;
+  width:min(460px,90vw); height:calc(100dvh - 24px); max-height:none; max-width:none;
+  border-radius:14px 0 0 14px; box-shadow:-8px 4px 36px #17191324;
+  animation:tp-slide-in .2s ease-out;
+}
+@keyframes tp-slide-in {from {transform:translateX(100%)} to {transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){dialog.tp-drawer[open]{animation:none}}
+
+
 .pf-landing {
   --pf-bg:#171615;
   --pf-paper:#f6f1e7;
@@ -624,6 +634,26 @@ textarea.pr-input { resize: vertical; }
 .pf-profile img{object-fit:contain;border-radius:14px;margin:12px 0}
 .pf-profile input{display:block;margin:10px 0 18px}
 
+dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px,68vw);overflow:hidden}
+.pf-report-drawer .pf-c-modal-head{flex:none}
+.pf-report-columns{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;flex:1}
+.pf-report-columns:has(.pf-report-chat){grid-template-columns:minmax(0,1.25fr) minmax(230px,1fr)}
+.pf-report-columns>.pf-c-modal-body{overflow:auto;overscroll-behavior:contain}
+@media(max-width:900px){
+  dialog.pf-report-drawer[open]{width:min(520px,91vw);overflow:auto}
+  .pf-report-columns,.pf-report-columns:has(.pf-report-chat){display:block;flex:none}
+  .pf-report-columns>.pf-c-modal-body{overflow:visible}
+  #buyer-assistant.pf-report-chat{border-left:0;border-top:1px solid #cfcec3}
+  #buyer-assistant.pf-report-chat .as-log{max-height:35dvh}
+}
+
+
+.pf-chat-jump{display:none}
+@media(max-width:900px){
+  .pf-chat-jump{display:inline-flex;align-self:center;white-space:nowrap;margin-left:auto}
+  .pf-report-drawer .pf-c-modal-head{gap:8px}
+}
+
 #buyer-assistant{padding:0;background:#fffdf8;color:#22231f;border:1px solid #aaa89c;border-radius:14px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 28px);box-shadow:0 20px 90px #1318124a}
 #buyer-assistant::backdrop{background:#15171665}
 #buyer-assistant[open]{display:flex;flex-direction:column}
@@ -648,6 +678,13 @@ textarea.pr-input { resize: vertical; }
 .work-links button{border:1px solid #999c90;border-radius:4px;background:transparent;color:inherit;font-size:14px;font-weight:600;padding:9px 12px}
 #nav .ask-link{padding:6px 0;font-weight:600}
 @media(max-width:520px){#nav .nav-label,#nav .wide-nav{display:none}}
+
+#buyer-assistant.tp-drawer[open]{inset:12px 0 12px auto;margin:0;width:min(440px,90vw);height:calc(100dvh - 24px);max-height:none;border-radius:14px 0 0 14px}
+#buyer-assistant.tp-drawer .as-log{flex:1;min-height:0;max-height:none}
+#buyer-assistant.as-inline{display:flex;flex-direction:column;min-width:0;width:auto;max-height:none;border:0;border-left:1px solid #cfcec3;border-radius:0;box-shadow:none}
+#buyer-assistant.as-inline .as-head h2{font-size:1.1rem}
+#buyer-assistant.as-inline .as-log{flex:1;min-height:120px;max-height:none}
+
 
 .q-workspace{max-width:1300px;margin:0 auto;padding:clamp(30px,4.8vw,72px) clamp(18px,4vw,62px) 80px;color:var(--ink)}
 .q-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:24px}
@@ -3153,11 +3190,44 @@ function mountProcesses(root, {suppliers, onAsk, onUpload}) {
 
 return {browseProcesses,mountProcesses};
 })();
+bundled["public/drawer.js"] = (() => {
+function closeDrawer(restoreFocus = true) {
+  const drawer = document.querySelector('dialog.tp-drawer[open]');
+  if (!drawer) return;
+  const trigger = drawer.returnFocus;
+  drawer.close();
+  drawer.remove();
+  if (restoreFocus && trigger?.isConnected) trigger.focus({preventScroll:true});
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog:modal')) return;
+  if (document.querySelector('dialog.tp-drawer[open]')) {
+    event.preventDefault();
+    closeDrawer();
+  }
+});
+
+function showDrawer(drawer, trigger) {
+  closeDrawer(false);
+  drawer.classList.add('tp-drawer');
+  drawer.returnFocus = trigger;
+  drawer.show();
+}
+
+return {closeDrawer,showDrawer};
+})();
 bundled["public/assistant.js"] = (() => {
-function openAssistant({ask, navigate, live, thread, supplier}) {
+const {showDrawer, closeDrawer} = bundled["public/drawer.js"];
+
+function openAssistant({ask, navigate, live, thread, supplier, host}) {
   const previous=document.querySelector('#buyer-assistant');
-  if(previous?.open) return;
-  const modal=document.createElement('dialog');
+  if (!host && previous?.isConnected) {
+    previous.querySelector('textarea')?.focus();
+    return;
+  }
+  const trigger=document.activeElement;
+  const modal=host || document.createElement('dialog');
   modal.id='buyer-assistant';
   modal.setAttribute('aria-labelledby','assistant-title');
   modal.innerHTML='<header class="as-head"><div><h2 id="assistant-title">Ask thaiparts</h2><p></p></div><button type="button" aria-label="Close assistant">×</button></header><div class="as-log" aria-label="Questions and answers" aria-live="polite"></div><form class="as-form"><label for="as-question">Your question</label><div><textarea id="as-question" rows="2" maxlength="2000" placeholder="Ask about a workshop or your next step"></textarea><button type="submit">Ask</button></div></form>';
@@ -3175,7 +3245,7 @@ function openAssistant({ask, navigate, live, thread, supplier}) {
     }
     for(const item of extra.actions||[]) {
       const button=document.createElement('button');button.type='button';button.textContent=item.label;
-      button.onclick=()=>{modal.close();navigate(item.route)};row.append(button);
+      button.onclick=()=>{closeDrawer(false);navigate(item.route)};row.append(button);
     }
     if(extra.notice){const note=document.createElement('small');note.textContent=extra.notice;row.append(note);}
     log.append(row);log.scrollTop=log.scrollHeight;
@@ -3200,12 +3270,17 @@ function openAssistant({ask, navigate, live, thread, supplier}) {
       if(result.sources?.length===1){supplierId=result.sources[0].supplierId;thread.supplierId=supplierId;}
       add('assistant',result.answer,result); messages.push({role:'assistant',text:result.answer,...result});
     }catch(error){add('assistant',error.message);field.value=question;}
-    finally{if(messages.length>30)messages.splice(0,messages.length-30);button.disabled=false;button.textContent='Ask';if(modal.open)field.focus();}
+    finally{if(messages.length>30)messages.splice(0,messages.length-30);button.disabled=false;button.textContent='Ask';if(modal.isConnected && modal.contains(document.activeElement))field.focus();}
   };
   field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}};
-  modal.querySelector('.as-head button').onclick=()=>modal.close();
+  if(host){
+    modal.classList.add('as-inline');
+    modal.querySelector('.as-head button').remove();
+    return;
+  }
+  modal.querySelector('.as-head button').onclick=()=>closeDrawer();
   modal.addEventListener('close',()=>modal.remove(),{once:true});
-  document.body.append(modal);modal.showModal();field.focus();
+  document.body.append(modal);showDrawer(modal,trigger);field.focus();
 }
 
 return {openAssistant};
@@ -4017,6 +4092,7 @@ return {revisionLabel,focalRequirement,mountReport};
 })();
 bundled["public/comparison.js"] = (() => {
 const {focalRequirement, revisionLabel} = bundled["public/report.js"];
+const {showDrawer} = bundled["public/drawer.js"];
 
 const statusText = {
   supported: "Supported by published evidence",
@@ -4092,6 +4168,7 @@ function dialog(root, title, options = {}) {
 }
 
 function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = {}) {
+  const trigger = document.activeElement;
   const d = dialog(root, candidate.name, {kicker: part.id + " / Manufacturer fit report"});
   const body = el("div", "pf-c-modal-body");
   if (candidate.classification === "enquiry") body.append(flag("ask", "Capability to confirm"));
@@ -4181,11 +4258,24 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
   if (preview || ask) {
     const actions = el("div", "pf-c-report-actions");
     if (preview) actions.append(button("Preview enquiry", "pf-c-btn pf-c-primary", () => { d.close(); d.remove(); preview(); }));
-    if (ask) actions.append(button("Ask about workshop", "pf-c-btn", () => { d.close(); d.remove(); ask(); }));
+
     body.append(actions);
   }
-  d.append(body);
-  d.showModal();
+  const columns = el("div", "pf-report-columns");
+  columns.append(body);
+  d.append(columns);
+  d.classList.add("pf-report-drawer");
+  d.querySelector(".pf-c-close").onclick = () => {
+    if (trigger?.isConnected) trigger.focus({preventScroll:true});
+  };
+  showDrawer(d, trigger);
+  if (ask) {
+    const chat = el("aside", "pf-report-chat");
+    columns.append(chat);
+    ask(chat);
+    const jump = button("Ask thaiparts", "pf-chat-jump pf-c-btn", () => chat.querySelector("textarea").focus());
+    d.querySelector(".pf-c-modal-head").insertBefore(jump, d.querySelector(".pf-c-close"));
+  }
 }
 
 function showPreview(root, part, candidate, files, fileUrl, onContact) {
@@ -4405,7 +4495,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
     fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact),
-    ask:onAsk && !excluded ? () => onAsk(candidate) : undefined
+    ask:onAsk && !excluded ? host => onAsk(candidate, host) : undefined
   }));
   openReport.setAttribute("aria-label", "View fit report for " + candidate.name);
   openReport.setAttribute("aria-haspopup", "dialog");
@@ -4525,6 +4615,7 @@ bundled["public/app.js"] = (() => {
 const {mountConversations} = bundled["public/conversations.js"];
 const {mountProcesses} = bundled["public/processes.js"];
 const {openAssistant} = bundled["public/assistant.js"];
+const {closeDrawer} = bundled["public/drawer.js"];
 const {mountQuotations} = bundled["public/quotations.js"];
 const {openThaiSpecification} = bundled["public/specification.js"];
 const {mountLanding} = bundled["public/landing.js"];
@@ -4589,15 +4680,16 @@ function header() {
   ask.textContent='Ask thaiparts'; ask.onclick=()=>assistantView();
   nav.append(ask);
 }
-function assistantView(supplier) {
+function assistantView(supplier,host) {
   if (supplier && supplier.supplierId!==assistantThread.supplierId) assistantThread={messages:[],supplierId:supplier.supplierId};
-  openAssistant({live:state.config.live,thread:assistantThread,supplier,
+  openAssistant({live:state.config.live,thread:assistantThread,supplier,host,
     ask:async data=>(await request('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({...data,screen:state.screen,projectId:state.project?.projectId})})).json(),
     navigate:page=>{if (['new','processes','report','compare','quotations','conversations'].includes(page)) location.hash=page;}
   });
 }
 function changeScreen(screen, write = true) {
+  closeDrawer(false);
   conversationCleanup?.(); conversationCleanup=undefined;
   state.screen = screen;
   if (write && location.hash !== '#' + screen) history.pushState(null,'','#' + screen);

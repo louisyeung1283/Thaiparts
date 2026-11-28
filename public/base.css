@@ -69,3 +69,13 @@ a{color:inherit}
 @media(max-width:520px){.topbar:not(.workspace-header) #nav:has(.nav-action) a:first-child{display:none}}
 @media(max-width:420px){#nav .wide-nav{display:none}.upload-wrap{padding:28px 18px 50px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+dialog.tp-drawer[open] {
+  position:fixed; inset:12px 0 12px auto; margin:0; z-index:40;
+  width:min(460px,90vw); height:calc(100dvh - 24px); max-height:none; max-width:none;
+  border-radius:14px 0 0 14px; box-shadow:-8px 4px 36px #17191324;
+  animation:tp-slide-in .2s ease-out;
+}
+@keyframes tp-slide-in {from {transform:translateX(100%)} to {transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){dialog.tp-drawer[open]{animation:none}}
+

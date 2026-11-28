@@ -22,3 +22,10 @@
 .work-links button{border:1px solid #999c90;border-radius:4px;background:transparent;color:inherit;font-size:14px;font-weight:600;padding:9px 12px}
 #nav .ask-link{padding:6px 0;font-weight:600}
 @media(max-width:520px){#nav .nav-label,#nav .wide-nav{display:none}}
+
+#buyer-assistant.tp-drawer[open]{inset:12px 0 12px auto;margin:0;width:min(440px,90vw);height:calc(100dvh - 24px);max-height:none;border-radius:14px 0 0 14px}
+#buyer-assistant.tp-drawer .as-log{flex:1;min-height:0;max-height:none}
+#buyer-assistant.as-inline{display:flex;flex-direction:column;min-width:0;width:auto;max-height:none;border:0;border-left:1px solid #cfcec3;border-radius:0;box-shadow:none}
+#buyer-assistant.as-inline .as-head h2{font-size:1.1rem}
+#buyer-assistant.as-inline .as-log{flex:1;min-height:120px;max-height:none}
+

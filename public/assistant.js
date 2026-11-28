@@ -1,7 +1,13 @@
-export function openAssistant({ask, navigate, live, thread, supplier}) {
+import {showDrawer, closeDrawer} from './drawer.js';
+
+export function openAssistant({ask, navigate, live, thread, supplier, host}) {
   const previous=document.querySelector('#buyer-assistant');
-  if(previous?.open) return;
-  const modal=document.createElement('dialog');
+  if (!host && previous?.isConnected) {
+    previous.querySelector('textarea')?.focus();
+    return;
+  }
+  const trigger=document.activeElement;
+  const modal=host || document.createElement('dialog');
   modal.id='buyer-assistant';
   modal.setAttribute('aria-labelledby','assistant-title');
   modal.innerHTML='<header class="as-head"><div><h2 id="assistant-title">Ask thaiparts</h2><p></p></div><button type="button" aria-label="Close assistant">×</button></header><div class="as-log" aria-label="Questions and answers" aria-live="polite"></div><form class="as-form"><label for="as-question">Your question</label><div><textarea id="as-question" rows="2" maxlength="2000" placeholder="Ask about a workshop or your next step"></textarea><button type="submit">Ask</button></div></form>';
@@ -19,7 +25,7 @@ export function openAssistant({ask, navigate, live, thread, supplier}) {
     }
     for(const item of extra.actions||[]) {
       const button=document.createElement('button');button.type='button';button.textContent=item.label;
-      button.onclick=()=>{modal.close();navigate(item.route)};row.append(button);
+      button.onclick=()=>{closeDrawer(false);navigate(item.route)};row.append(button);
     }
     if(extra.notice){const note=document.createElement('small');note.textContent=extra.notice;row.append(note);}
     log.append(row);log.scrollTop=log.scrollHeight;
@@ -44,10 +50,15 @@ export function openAssistant({ask, navigate, live, thread, supplier}) {
       if(result.sources?.length===1){supplierId=result.sources[0].supplierId;thread.supplierId=supplierId;}
       add('assistant',result.answer,result); messages.push({role:'assistant',text:result.answer,...result});
     }catch(error){add('assistant',error.message);field.value=question;}
-    finally{if(messages.length>30)messages.splice(0,messages.length-30);button.disabled=false;button.textContent='Ask';if(modal.open)field.focus();}
+    finally{if(messages.length>30)messages.splice(0,messages.length-30);button.disabled=false;button.textContent='Ask';if(modal.isConnected && modal.contains(document.activeElement))field.focus();}
   };
   field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}};
-  modal.querySelector('.as-head button').onclick=()=>modal.close();
+  if(host){
+    modal.classList.add('as-inline');
+    modal.querySelector('.as-head button').remove();
+    return;
+  }
+  modal.querySelector('.as-head button').onclick=()=>closeDrawer();
   modal.addEventListener('close',()=>modal.remove(),{once:true});
-  document.body.append(modal);modal.showModal();field.focus();
+  document.body.append(modal);showDrawer(modal,trigger);field.focus();
 }

@@ -1,4 +1,5 @@
 import {focalRequirement, revisionLabel} from './report.js';
+import {showDrawer} from './drawer.js';
 
 const statusText = {
   supported: "Supported by published evidence",
@@ -74,6 +75,7 @@ function dialog(root, title, options = {}) {
 }
 
 function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = {}) {
+  const trigger = document.activeElement;
   const d = dialog(root, candidate.name, {kicker: part.id + " / Manufacturer fit report"});
   const body = el("div", "pf-c-modal-body");
   if (candidate.classification === "enquiry") body.append(flag("ask", "Capability to confirm"));
@@ -163,11 +165,24 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
   if (preview || ask) {
     const actions = el("div", "pf-c-report-actions");
     if (preview) actions.append(button("Preview enquiry", "pf-c-btn pf-c-primary", () => { d.close(); d.remove(); preview(); }));
-    if (ask) actions.append(button("Ask about workshop", "pf-c-btn", () => { d.close(); d.remove(); ask(); }));
+
     body.append(actions);
   }
-  d.append(body);
-  d.showModal();
+  const columns = el("div", "pf-report-columns");
+  columns.append(body);
+  d.append(columns);
+  d.classList.add("pf-report-drawer");
+  d.querySelector(".pf-c-close").onclick = () => {
+    if (trigger?.isConnected) trigger.focus({preventScroll:true});
+  };
+  showDrawer(d, trigger);
+  if (ask) {
+    const chat = el("aside", "pf-report-chat");
+    columns.append(chat);
+    ask(chat);
+    const jump = button("Ask thaiparts", "pf-chat-jump pf-c-btn", () => chat.querySelector("textarea").focus());
+    d.querySelector(".pf-c-modal-head").insertBefore(jump, d.querySelector(".pf-c-close"));
+  }
 }
 
 function showPreview(root, part, candidate, files, fileUrl, onContact) {
@@ -387,7 +402,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
     fileUrl, preview:excluded ? undefined : () => showPreview(root, part, candidate, files, fileUrl, onContact),
-    ask:onAsk && !excluded ? () => onAsk(candidate) : undefined
+    ask:onAsk && !excluded ? host => onAsk(candidate, host) : undefined
   }));
   openReport.setAttribute("aria-label", "View fit report for " + candidate.name);
   openReport.setAttribute("aria-haspopup", "dialog");

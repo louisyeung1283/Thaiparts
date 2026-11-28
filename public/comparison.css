@@ -208,3 +208,23 @@
 .pf-profile{max-width:560px;margin:7vh auto;padding:24px}
 .pf-profile img{object-fit:contain;border-radius:14px;margin:12px 0}
 .pf-profile input{display:block;margin:10px 0 18px}
+
+dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px,68vw);overflow:hidden}
+.pf-report-drawer .pf-c-modal-head{flex:none}
+.pf-report-columns{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;flex:1}
+.pf-report-columns:has(.pf-report-chat){grid-template-columns:minmax(0,1.25fr) minmax(230px,1fr)}
+.pf-report-columns>.pf-c-modal-body{overflow:auto;overscroll-behavior:contain}
+@media(max-width:900px){
+  dialog.pf-report-drawer[open]{width:min(520px,91vw);overflow:auto}
+  .pf-report-columns,.pf-report-columns:has(.pf-report-chat){display:block;flex:none}
+  .pf-report-columns>.pf-c-modal-body{overflow:visible}
+  #buyer-assistant.pf-report-chat{border-left:0;border-top:1px solid #cfcec3}
+  #buyer-assistant.pf-report-chat .as-log{max-height:35dvh}
+}
+
+
+.pf-chat-jump{display:none}
+@media(max-width:900px){
+  .pf-chat-jump{display:inline-flex;align-self:center;white-space:nowrap;margin-left:auto}
+  .pf-report-drawer .pf-c-modal-head{gap:8px}
+}

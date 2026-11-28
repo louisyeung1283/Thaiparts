@@ -1,6 +1,7 @@
 import { mountConversations } from './conversations.js';
 import { mountProcesses } from './processes.js';
 import { openAssistant } from './assistant.js';
+import {closeDrawer} from './drawer.js';
 import { mountQuotations } from './quotations.js';
 import { openThaiSpecification } from './specification.js';
 import { mountLanding } from './landing.js';
@@ -65,15 +66,16 @@ function header() {
   ask.textContent='Ask thaiparts'; ask.onclick=()=>assistantView();
   nav.append(ask);
 }
-function assistantView(supplier) {
+function assistantView(supplier,host) {
   if (supplier && supplier.supplierId!==assistantThread.supplierId) assistantThread={messages:[],supplierId:supplier.supplierId};
-  openAssistant({live:state.config.live,thread:assistantThread,supplier,
+  openAssistant({live:state.config.live,thread:assistantThread,supplier,host,
     ask:async data=>(await request('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({...data,screen:state.screen,projectId:state.project?.projectId})})).json(),
     navigate:page=>{if (['new','processes','report','compare','quotations','conversations'].includes(page)) location.hash=page;}
   });
 }
 function changeScreen(screen, write = true) {
+  closeDrawer(false);
   conversationCleanup?.(); conversationCleanup=undefined;
   state.screen = screen;
   if (write && location.hash !== '#' + screen) history.pushState(null,'','#' + screen);
