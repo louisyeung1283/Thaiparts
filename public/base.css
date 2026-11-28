@@ -91,3 +91,5 @@ dialog.tp-drawer[open] {
 html[lang=th] :is(.pf-hero-lead h1,.u-eyebrow,.cap-page h1,.pf-c-titlebar h1,.upload-wrap h1,.pr-screen h1){letter-spacing:normal;line-height:1.35}
 html[lang=th] .pf-landing{font-family:Tahoma,'Leelawadee UI',Arial,sans-serif}
 @media(max-width:650px){.topbar-content{height:auto;min-height:60px;flex-wrap:wrap;padding:8px 0;column-gap:10px;row-gap:4px}.topbar-content>#nav{order:3;width:100%;justify-content:flex-start}.topbar-content>.site-language{margin-left:auto}}
+
+.tp-attribution{padding:16px clamp(20px,4vw,80px);border-top:1px solid #d0ccc2;background:#f5f2ec;color:#5c5a51;text-align:center;font-size:12px}.tp-attribution strong{font-weight:600;color:#373730}

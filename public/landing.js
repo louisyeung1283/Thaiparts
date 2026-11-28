@@ -53,7 +53,7 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, of
   label.textContent = 'Confidentiality. ';
   privacy.append(label, offline
     ? 'This demo runs in your browser. No files are sent to OpenAI or to workshops.'
-    : (live ? 'OpenAI processes your brief and files. ' : '') + 'Workshops see only what you choose to share.');
+    : (live ? 'Our drawing agent reads your brief and files. ' : '') + 'Workshops see only what you choose to share.');
 
   function notice(message) {
     feedback.textContent = message;

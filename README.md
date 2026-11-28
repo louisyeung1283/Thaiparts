@@ -25,23 +25,32 @@ The language selector in the header switches the buyer and manufacturer interfac
 
 ## Confidentiality
 
-Uploading a drawing does not share it with a manufacturer. In live mode, OpenAI processes the buyer's brief and files. The buyer chooses which requirements and original files to send to each workshop. Anyone with the supplier link can read that conversation and open its attachments in full.
+Uploading a drawing does not share it with a manufacturer. In live mode, our drawing agent reads the buyer's brief and files through the OpenAI API. The buyer chooses which requirements and original files to send to each workshop. Anyone with the supplier link can read that conversation and open its attachments in full.
 
 Thaiparts holds project uploads in server memory. They expire after four hours of inactivity or when the server restarts. The offline demo runs in the browser and sends no files to OpenAI or suppliers.
 
-## Architecture
+## How our two agents work
 
-The live app makes two model calls. The first reads the buyer’s files as one job. After the buyer checks the report, Node.js compares each requirement with the relevant supplier records. The second call explains those results and drafts the enquiry. A missing machine limit becomes a question for the workshop.
+Thaiparts uses two agents powered by OpenAI. The buyer approves the first agent’s report before the second agent runs.
+
+| Agent | What it receives | What it produces |
+| --- | --- | --- |
+| **1. Drawing reader** | The buyer’s drawings, bill of materials and written brief, read together. | An editable report for each part. Stated requirements link to a drawing page, BOM row or brief line. Suggested processes and questions for the buyer appear separately. |
+| **2. Supplier reviewer** | The approved report, supplier capability records and the server’s comparison results. | A fit report for each shortlisted workshop, with evidence for its strengths and questions about missing information. It drafts the enquiry in Thai and English. |
+
+Between the two calls, the server checks measurable limits for the relevant process and ranks up to five workshops per part. For example, a published CNC turning diameter can support a shaft’s size, while an unpublished surface finish remains a question for the workshop. The buyer previews the enquiry and selects its attachments before sharing.
+
+### Architecture
 
 ```mermaid
 flowchart TD
-    files["Buyer uploads · PDF / CSV / TXT"] --> reader["1 · Drawing reader"]
+    files["Buyer uploads · PDF / CSV / TXT"] --> reader["1 · Drawing reader agent"]
     reader --> report["Editable report with page and row citations"]
     report --> approval{"Buyer approves?"}
     approval -->|Edit| report
     approval -->|Approve| match["Node.js · check limits and rank workshops"]
     directory[("50 supplier profiles and claims")] --> match
-    match --> review["2 · Supplier reviewer"]
+    match --> review["2 · Supplier review agent"]
     review --> five["Five clickable manufacturer profiles"]
     five --> details["Fit report · evidence · bilingual enquiry"]
     classDef model fill:#e1ebff,stroke:#425788,color:#142749

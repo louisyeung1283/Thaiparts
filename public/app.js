@@ -310,7 +310,7 @@ function upload(write) {
     <label class="u-mode"><input type="radio" name="mode" value="sample"> Sample mode</label>
     <label class="u-mode"><input type="radio" name="mode" value="live"> Live model</label>
     <p class="u-mode-note"></p><hr><p class="u-kicker">Confidentiality</p>
-    <p>${state.config.messaging === false ? 'This demo runs in your browser. No files are sent to OpenAI or to workshops.' : 'Live analysis sends your brief and files to OpenAI. Uploading a drawing does not share it with any workshop.'}</p>
+    <p>${state.config.messaging === false ? 'This demo runs in your browser. No files are sent to OpenAI or to workshops.' : 'Our drawing agent reads your brief and files through the OpenAI API. You decide what each workshop receives.'}</p>
     <p>${state.config.messaging === false ? 'Your current report is saved in this browser tab.' : 'You choose the requirements and attachments for each enquiry. Anyone with its supplier link can read the shared messages and open each attached file in full.'}</p>
     ${state.config.messaging === false ? '' : '<p>The Thaiparts server keeps project uploads in memory. They expire after four hours of inactivity or when the server restarts.</p>'}
     </aside></div></section>`;
@@ -350,7 +350,7 @@ function upload(write) {
       radio.disabled = radio.value === 'live' && !state.config.live;
     }
     app.querySelector('.u-mode-note').textContent = state.mode === 'live'
-      ? 'Your files will be read together by the live model. On approval, a second call reviews the supplier evidence.'
+      ? 'Our drawing agent reads your files together. Once you approve the report, our supplier agent reviews the workshop evidence.'
       : 'Example projects use a prepared report. ' + (state.config.live ? 'Select Live model for your own order.' : 'Your own order requires a server API key for live analysis.');
   }
   function addFiles(files) {
