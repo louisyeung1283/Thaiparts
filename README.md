@@ -12,6 +12,8 @@ Built for the TSIN × Codex hackathon at Imperial College London.
 
 ## Try it in a minute
 
+[Watch the 81-second walkthrough with background music](demo/thaipartsdemo.mp4). It follows four drawings from upload through workshop comparison and a bilingual enquiry. The video includes English captions and ten chapters.
+
 [Download the standalone website](https://github.com/louisyeung1283/Thaiparts/raw/refs/heads/main/outputs/thaiparts-demo.html) and open the saved HTML file in Chrome or Edge. The example runs offline without an API key. For live analysis and supplier conversations, [download the project](https://github.com/louisyeung1283/Thaiparts/archive/refs/heads/main.zip) and follow the local setup below.
 
 | Time | In the demo |
@@ -108,3 +110,13 @@ Projects and messages expire after four hours of inactivity or when the server r
 ## Development
 
 Run `npm test` for the regression suite. Rebuild the offline demo with `node scripts/build-offline.mjs`.
+
+## Render the narrated walkthrough
+
+The selected ElevenLabs take is **Carolyn – Warm Grounded Narrator** (73 seconds). With Node.js 22+, FFmpeg and ffprobe on your PATH, run the following from the project root using the downloaded take.
+
+```sh
+node scripts/render-demo.mjs "path/to/thaipartsdemo.mp3"
+```
+
+The renderer syncs Carolyn’s take to the ten scenes, mixes it with the music and writes `outputs/thaipartsdemo.mp4`.
