@@ -1,3 +1,5 @@
+import {technicalRelevance} from '../public/relevance.js';
+
 // These comparisons describe the scope of published machine envelopes. A
 // dimension in range is evidence for that dimension, never an order commitment.
 const englishNumber = new Intl.NumberFormat('en-GB', {maximumFractionDigits: 6});
@@ -245,6 +247,37 @@ const askReasons = {
   substitution:'Any proposed substitution requires buyer approval.'
 };
 
+// Prototype screening assumptions, in mm. These describe nominal features only.
+function routineMachining(r, scope, supplier) {
+  const ops = scope.requiredOps.length ? scope.requiredOps : [...scope.suggestedOps, ...scope.geometryOps];
+  const routes = ops.filter(op => ['turning','CNC turning','milling','CNC milling'].includes(op));
+  const description = clean(r.label + ' ' + r.value);
+  const od = r.kind === 'diameter' && !/bore|inner|internal|hole|pitch|thread|tool|radius/.test(description);
+  const edge = ['finish','feature','other'].includes(r.kind) && /chamfer|deburr|edge break|break.*edges/.test(description);
+  if (!routes.length || (!edge && !od && !['length','height','width'].includes(r.kind))) return null;
+  if (scope.requiredOps.some(op => !['turning','CNC turning','milling','CNC milling','machining','drilling','deburring'].includes(op))) return null;
+  const restricted = /[±+\/]|\b(?:tolerance|fit|runout|roughness|blind|depth|bore|slot|pitch|thread|internal|precision|polish|coating|perpendicularity|concentricity)\b|\b[a-z]{1,2}\d{1,2}\b/i;
+  if (restricted.test(description)) return null;
+  const eligible = routes.filter(op => (!od || op.toLowerCase().includes('turning')) && (r.kind!=='width' || op.toLowerCase().includes('milling')));
+  const claims = unique(eligible.flatMap(op=>opClaims(supplier,scope,op)));
+  if (!claims.length) return null;
+  if (edge) {
+    const v=clean(r.value);
+    const plain=/^(?:deburr(?:ing)?(?: all)?(?: sharp)?(?: or hard-to-chamfer)? edges|break(?: all)? sharp edges|edge break|chamfer(?: all)?(?: sharp)? edges)$/.test(v);
+    const chamfer=/^(?:c|chamfer\s*)?(\d*\.?\d+)\s*(?:mm)?\s*(?:(?:x|×)\s*45\s*(?:°|deg(?:rees)?))?$/.exec(v);
+    if (!plain && !(chamfer && Number(chamfer[1])>0 && Number(chamfer[1])<=2 && (!r.unit || clean(r.unit)==='mm'))) return null;
+  } else {
+    const size=mm({...r,value:String(r.value).replace(/^[Ø⌀]\s*/iu,'')});
+    if (size===null || size>50) return null;
+    // An OD or axial length must not bypass a cited constraint for the same operation.
+    const turn=claims.filter(c=>doesOperation(c,'turning'));
+    const sameAxis=od ? ['min_shaft_diameter_mm','max_shaft_diameter_mm','max_turning_diameter_mm','max_bar_diameter_mm']
+      : ['max_shaft_length_mm','max_turning_length_mm','max_part_length_mm'];
+    if(turn.some(c=>sameAxis.some(key=>Number.isFinite(c.limits[key]) && (key.startsWith('min_')?size<c.limits[key]:size>c.limits[key]))))return null;
+  }
+  return {requirementId:r.id,status:'likely',reason:'Routine for the machining process listed by this workshop. This is a prototype assumption for the nominal feature. Tolerances and inspection are assessed separately.',evidence:cite(supplier,claims),questionEn:'',questionTh:''};
+}
+
 function inspectRequirement(r, scope, supplier) {
   const result = (status,reason,claims=[],questions=confirmQuestion(r)) => ({
     requirementId:r.id,status,reason,evidence:cite(supplier,claims),
@@ -320,7 +353,7 @@ function inspectRequirement(r, scope, supplier) {
     return result('ask',reason,checks);
   }
   const machiningRoute = scope.requiredOps.length ? scope.requiredOps : scope.suggestedOps.slice(0,1);
-  if (r.kind === 'diameter' && /outside|outer/i.test(r.label) &&
+  if (r.kind === 'diameter' && /outside|outer|^diameter$|^od$/i.test(r.label.trim()) &&
       machiningRoute.some(op => op === 'CNC turning' || op === 'turning')) {
     const diameter = mm(r);
     const turners = opClaims(supplier,scope,'turning');
@@ -355,6 +388,11 @@ function inspectRequirement(r, scope, supplier) {
       return result(requested <= max ? 'supported' : 'outside',`Requested coating length ${fmt(requested)} mm. Published coating-line limit ${fmt(max)} mm.`,coating);
     }
   }
+  if (r.kind === 'other' && /^(drawing (no\.?|number|id)|part (no\.?|number|id)|revision|drawing revision)$/i.test(r.label.trim())) {
+    return {requirementId:r.id,status:'reference',reason:'Included on the drawing for identification.',evidence:[],questionEn:'',questionTh:''};
+  }
+  const routine = routineMachining(r,scope,supplier);
+  if (routine) return routine;
   return result('ask',askReasons[r.kind] || 'The available profile provides no order-specific evidence for this requirement.');
 }
 
@@ -589,6 +627,7 @@ function evaluate(part,scope,supplier) {
   else summary = `Published services include ${applicable.join(' and ')}. Send the specific drawing and batch questions for review.`;
   const candidate = {
     supplierId:supplier.supplier_id,name:supplier.name,province:supplier.province,sourceUrl:supplier.source_url,reviewedOn:supplier.reviewed_on,
+    relevance:technicalRelevance(part,findings),
     bendLimitMm,laserTableLengthMm,classification:conflict ? 'outside' : relevant ? 'alternative' : 'unlisted',summary,
     summaryEvidence:conflict?.evidence || (inferred && relevant ? cite(supplier,routeEvidence) : (focal?.evidence || cite(supplier,[]))),findings,
     ...draftEnquiry(part,scope,supplier,findings)

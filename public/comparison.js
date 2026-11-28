@@ -1,9 +1,12 @@
+import {technicalRelevance} from './relevance.js';
 import {capabilitySummary} from './capabilities.js';
 import {focalRequirement, revisionLabel} from './report.js';
 import {showDrawer} from './drawer.js';
 
 const statusText = {
   supported: "Supported by published evidence",
+  likely: "Likely process fit",
+  reference: "Drawing reference",
   ask: "Ask the factory",
   outside: "Outside a published limit"
 };
@@ -75,10 +78,32 @@ function dialog(root, title, options = {}) {
   return d;
 }
 
+function relevanceDetails(score) {
+  const details = el("details", "pf-score-details");
+  const summary = el("summary");
+  summary.append(el("span", "", "How relevance is scored"));
+  if (score.percent !== null) summary.append(el("strong", "", score.percent + "%"));
+  details.append(summary);
+  if (!score.total) {
+    details.append(el("p", "", "No technical requirements to score"));
+    return details;
+  }
+  details.append(el("p", "", "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
+  const list = el("dl", "pf-score-counts");
+  for (const [status, label] of [["supported","Published evidence"], ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
+    const item = el("div");
+    item.append(el("dt", "", label), el("dd", "", score[status]));
+    list.append(item);
+  }
+  details.append(list);
+  return details;
+}
+
 function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = {}) {
   const trigger = document.activeElement;
   const d = dialog(root, candidate.name, {kicker: part.id + " / Manufacturer fit report"});
   const body = el("div", "pf-c-modal-body");
+  body.append(relevanceDetails(candidate.relevance ?? technicalRelevance(part, candidate.findings || [])));
   if (candidate.classification === "enquiry") body.append(flag("ask", "Capability to confirm"));
   body.append(el("p", "pf-c-intro", candidate.summary));
   if (candidate.selectionReason && candidate.selectionReason !== candidate.summary) body.append(el("p", "pf-c-intro", candidate.selectionReason));
@@ -141,7 +166,7 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
       const link = externalLink(evidence.label || "Published claim", evidence.url);
       if (link) sources.append(link);
     }
-    if (!sources.children.length) {
+    if (!sources.children.length && finding.status !== 'reference') {
       const link = externalLink("View supplier profile", candidate.sourceUrl);
       if (link) sources.append(link);
     }
@@ -410,7 +435,16 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   openReport.setAttribute("aria-haspopup", "dialog");
   const arrow = el("span", "pf-card-arrow", "›");
   arrow.setAttribute("aria-hidden","true");
-  card.append(picture,title,openReport,arrow);
+  card.append(picture, title);
+  if (!excluded) {
+    const score = candidate.relevance ?? technicalRelevance(part, candidate.findings || []);
+    const metric = el("span", "pf-score");
+    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", "Technical relevance"));
+    if (score.percent === null) metric.title = "No technical requirements to score";
+    card.append(metric);
+    openReport.setAttribute("aria-describedby", metric.id = "relevance-" + candidate.supplierId);
+  }
+  card.append(openReport, arrow);
   card.addEventListener("click", event => { if (!event.target.closest("button")) openReport.click(); });
   return card;
 }

@@ -40,6 +40,10 @@ Thaiparts uses two agents powered by OpenAI. The buyer approves the first agentâ
 
 Between the two calls, the server checks measurable limits for the relevant process and ranks up to five workshops per part. For example, a published CNC turning diameter can support a shaftâ€™s size, while an unpublished surface finish remains a question for the workshop. The buyer previews the enquiry and selects its attachments before sharing.
 
+The prototype marks simple nominal dimensions up to 50 mm and ordinary small chamfers or deburring as **Likely process fit** when the workshop lists a relevant machining process. These screening assumptions do not establish machine capacity. Published constraints, fits, surface finish and inspection remain separate checks.
+
+Each shortlist card shows the share of approved technical requirements the workshop can meet on the available evidence. Published support earns one point, a likely process fit earns half, and an unknown or exceeded limit earns zero. Open the fit report for the breakdown. Quantities, prices and delivery dates are handled in the quotation.
+
 ### Architecture
 
 ```mermaid

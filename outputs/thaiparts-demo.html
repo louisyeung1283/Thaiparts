@@ -714,6 +714,21 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
   .pf-report-drawer .pf-c-modal-head{gap:8px}
 }
 
+.pf-c-likely,.q-finding-likely{color:#486656}.pf-c-reference,.q-finding-reference{color:#60645d}
+
+.pf-c-card:has(.pf-score){grid-template-columns:48px minmax(0,1fr) auto 22px}
+.pf-score{display:grid;justify-items:end;gap:2px}
+.pf-score strong,.pf-score-details strong{font-variant-numeric:tabular-nums}
+.pf-score small{font-size:.76rem;color:#575a50}
+.pf-score-details{margin:0 0 1rem;padding:.8rem 1rem;border:1px solid var(--pc-line);border-radius:5px}
+.pf-score-details summary{cursor:pointer;font-weight:600}
+.pf-score-details summary strong{float:right}
+.pf-score-details p{font-size:.9rem;margin:.75rem 0}
+.pf-score-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1rem;margin:0}
+.pf-score-counts div{display:flex;justify-content:space-between;gap:.5rem;font-size:.85rem}
+.pf-score-counts dd{font-weight:700;margin:0}
+@media(max-width:520px){.pf-c-card:has(.pf-score){grid-template-columns:36px minmax(0,1fr) auto 12px;gap:8px}.pf-c-card .pf-company-picture{width:36px;height:36px}.pf-score small{max-width:6rem;text-align:end}}
+
 #buyer-assistant{padding:0;background:#fffdf8;color:#22231f;border:1px solid #aaa89c;border-radius:14px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 28px);box-shadow:0 20px 90px #1318124a}
 #buyer-assistant::backdrop{background:#15171665}
 #buyer-assistant[open]{display:flex;flex-direction:column}
@@ -956,7 +971,34 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
 <script>
 (() => {
 const bundled = Object.create(null);
+bundled["public/relevance.js"] = (() => {
+const technicalKinds = new Set([
+  'material', 'process', 'assembly', 'inspection', 'thickness', 'bend_length', 'bend_count',
+  'bend_angle', 'section_width', 'section_height', 'length', 'width', 'height', 'diameter',
+  'radius', 'finish', 'tolerance', 'fit', 'runout', 'geometry_tolerance', 'roughness',
+  'feature', 'hole_pattern', 'thread'
+]);
+
+function technicalRelevance(part, findings) {
+  const statuses = new Map(findings.map(f => [f.requirementId, f.status]));
+  const counts = {supported:0, likely:0, ask:0, outside:0};
+  let total = 0;
+  for (const requirement of part.requirements) {
+    if (!technicalKinds.has(requirement.kind)) continue;
+    const status = statuses.get(requirement.id);
+    if (status === 'reference') continue;
+    counts[Object.hasOwn(counts, status) ? status : 'ask']++;
+    total++;
+  }
+  const percent = total ? Math.round(100 * (counts.supported + counts.likely / 2) / total) : null;
+  return {percent, total, ...counts};
+}
+
+return {technicalRelevance};
+})();
 bundled["src/matching.mjs"] = (() => {
+const {technicalRelevance} = bundled["public/relevance.js"];
+
 // These comparisons describe the scope of published machine envelopes. A
 // dimension in range is evidence for that dimension, never an order commitment.
 const englishNumber = new Intl.NumberFormat('en-GB', {maximumFractionDigits: 6});
@@ -1204,6 +1246,37 @@ const askReasons = {
   substitution:'Any proposed substitution requires buyer approval.'
 };
 
+// Prototype screening assumptions, in mm. These describe nominal features only.
+function routineMachining(r, scope, supplier) {
+  const ops = scope.requiredOps.length ? scope.requiredOps : [...scope.suggestedOps, ...scope.geometryOps];
+  const routes = ops.filter(op => ['turning','CNC turning','milling','CNC milling'].includes(op));
+  const description = clean(r.label + ' ' + r.value);
+  const od = r.kind === 'diameter' && !/bore|inner|internal|hole|pitch|thread|tool|radius/.test(description);
+  const edge = ['finish','feature','other'].includes(r.kind) && /chamfer|deburr|edge break|break.*edges/.test(description);
+  if (!routes.length || (!edge && !od && !['length','height','width'].includes(r.kind))) return null;
+  if (scope.requiredOps.some(op => !['turning','CNC turning','milling','CNC milling','machining','drilling','deburring'].includes(op))) return null;
+  const restricted = /[±+\/]|\b(?:tolerance|fit|runout|roughness|blind|depth|bore|slot|pitch|thread|internal|precision|polish|coating|perpendicularity|concentricity)\b|\b[a-z]{1,2}\d{1,2}\b/i;
+  if (restricted.test(description)) return null;
+  const eligible = routes.filter(op => (!od || op.toLowerCase().includes('turning')) && (r.kind!=='width' || op.toLowerCase().includes('milling')));
+  const claims = unique(eligible.flatMap(op=>opClaims(supplier,scope,op)));
+  if (!claims.length) return null;
+  if (edge) {
+    const v=clean(r.value);
+    const plain=/^(?:deburr(?:ing)?(?: all)?(?: sharp)?(?: or hard-to-chamfer)? edges|break(?: all)? sharp edges|edge break|chamfer(?: all)?(?: sharp)? edges)$/.test(v);
+    const chamfer=/^(?:c|chamfer\s*)?(\d*\.?\d+)\s*(?:mm)?\s*(?:(?:x|×)\s*45\s*(?:°|deg(?:rees)?))?$/.exec(v);
+    if (!plain && !(chamfer && Number(chamfer[1])>0 && Number(chamfer[1])<=2 && (!r.unit || clean(r.unit)==='mm'))) return null;
+  } else {
+    const size=mm({...r,value:String(r.value).replace(/^[Ø⌀]\s*/iu,'')});
+    if (size===null || size>50) return null;
+    // An OD or axial length must not bypass a cited constraint for the same operation.
+    const turn=claims.filter(c=>doesOperation(c,'turning'));
+    const sameAxis=od ? ['min_shaft_diameter_mm','max_shaft_diameter_mm','max_turning_diameter_mm','max_bar_diameter_mm']
+      : ['max_shaft_length_mm','max_turning_length_mm','max_part_length_mm'];
+    if(turn.some(c=>sameAxis.some(key=>Number.isFinite(c.limits[key]) && (key.startsWith('min_')?size<c.limits[key]:size>c.limits[key]))))return null;
+  }
+  return {requirementId:r.id,status:'likely',reason:'Routine for the machining process listed by this workshop. This is a prototype assumption for the nominal feature. Tolerances and inspection are assessed separately.',evidence:cite(supplier,claims),questionEn:'',questionTh:''};
+}
+
 function inspectRequirement(r, scope, supplier) {
   const result = (status,reason,claims=[],questions=confirmQuestion(r)) => ({
     requirementId:r.id,status,reason,evidence:cite(supplier,claims),
@@ -1279,7 +1352,7 @@ function inspectRequirement(r, scope, supplier) {
     return result('ask',reason,checks);
   }
   const machiningRoute = scope.requiredOps.length ? scope.requiredOps : scope.suggestedOps.slice(0,1);
-  if (r.kind === 'diameter' && /outside|outer/i.test(r.label) &&
+  if (r.kind === 'diameter' && /outside|outer|^diameter$|^od$/i.test(r.label.trim()) &&
       machiningRoute.some(op => op === 'CNC turning' || op === 'turning')) {
     const diameter = mm(r);
     const turners = opClaims(supplier,scope,'turning');
@@ -1314,6 +1387,11 @@ function inspectRequirement(r, scope, supplier) {
       return result(requested <= max ? 'supported' : 'outside',`Requested coating length ${fmt(requested)} mm. Published coating-line limit ${fmt(max)} mm.`,coating);
     }
   }
+  if (r.kind === 'other' && /^(drawing (no\.?|number|id)|part (no\.?|number|id)|revision|drawing revision)$/i.test(r.label.trim())) {
+    return {requirementId:r.id,status:'reference',reason:'Included on the drawing for identification.',evidence:[],questionEn:'',questionTh:''};
+  }
+  const routine = routineMachining(r,scope,supplier);
+  if (routine) return routine;
   return result('ask',askReasons[r.kind] || 'The available profile provides no order-specific evidence for this requirement.');
 }
 
@@ -1548,6 +1626,7 @@ function evaluate(part,scope,supplier) {
   else summary = `Published services include ${applicable.join(' and ')}. Send the specific drawing and batch questions for review.`;
   const candidate = {
     supplierId:supplier.supplier_id,name:supplier.name,province:supplier.province,sourceUrl:supplier.source_url,reviewedOn:supplier.reviewed_on,
+    relevance:technicalRelevance(part,findings),
     bendLimitMm,laserTableLengthMm,classification:conflict ? 'outside' : relevant ? 'alternative' : 'unlisted',summary,
     summaryEvidence:conflict?.evidence || (inferred && relevant ? cite(supplier,routeEvidence) : (focal?.evidence || cite(supplier,[]))),findings,
     ...draftEnquiry(part,scope,supplier,findings)
@@ -2103,6 +2182,17 @@ const offline = (function makeOfflineContext(bundles, suppliers, {briefLimit, cu
 bundled["public/language.js"] = (() => {
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+  "Technical relevance":"ความสอดคล้องทางเทคนิค",
+  "How relevance is scored":"วิธีคำนวณคะแนน",
+  "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded.":"ข้อกำหนดทางเทคนิคแต่ละข้อได้หนึ่งคะแนนเมื่อมีหลักฐานเผยแพร่ ครึ่งคะแนนเมื่อกระบวนการผลิตน่าจะรองรับ และศูนย์เมื่อข้อมูลไม่พอหรือเกินขีดจำกัด โดยไม่รวมราคา จำนวน และการส่งมอบ",
+  "Published evidence":"มีหลักฐานเผยแพร่",
+  "Unconfirmed":"รอยืนยัน",
+  "Outside limit":"เกินขีดจำกัด",
+  "No technical requirements to score":"ไม่มีข้อกำหนดทางเทคนิคให้ประเมิน",
+  "Likely process fit":"น่าจะผลิตได้ด้วยกระบวนการที่ระบุ",
+  "Drawing reference":"ข้อมูลอ้างอิงจากแบบ",
+  "Included on the drawing for identification.":"ใช้ระบุชิ้นส่วนตามแบบ",
+  "Routine for the machining process listed by this workshop. This is a prototype assumption for the nominal feature. Tolerances and inspection are assessed separately.":"ลักษณะนี้พบได้ทั่วไปในกระบวนการที่โรงงานระบุ ระบบต้นแบบประเมินจากลักษณะและขนาดตามแบบ ส่วนค่าความคลาดเคลื่อนและการตรวจสอบจะประเมินแยกกัน",
 "Certifications (optional)": "ใบรับรอง (ไม่บังคับ)", "Attach quality, inspection or factory certificates, such as ISO 9001. Choose up to 5 PDFs, PNGs or JPEGs, 5 MiB per file and 15 MiB altogether.": "แนบใบรับรองคุณภาพ การตรวจสอบ หรือโรงงาน เช่น ISO 9001 แนบไฟล์ PDF, PNG หรือ JPEG ได้สูงสุด 5 ไฟล์ ไฟล์ละไม่เกิน 5 MiB และรวมไม่เกิน 15 MiB", "Certificates are private review documents. A reviewer must confirm the issuer, scope and validity.": "ใบรับรองเป็นเอกสารส่วนตัวสำหรับการตรวจสอบ เจ้าหน้าที่ต้องยืนยันผู้ออกใบรับรอง ขอบเขต และอายุการรับรอง", "Add certificate files": "แนบไฟล์ใบรับรอง", "Certificates awaiting review": "ใบรับรองที่รอตรวจสอบ", "Selected certificates": "ใบรับรองที่เลือก", "Choose a non-empty PDF, PNG or JPEG up to 5 MiB.": "เลือกไฟล์ PDF, PNG หรือ JPEG ที่มีข้อมูลและขนาดไม่เกิน 5 MiB", "Attach up to 5 certificates, totalling at most 15 MiB.": "แนบใบรับรองได้สูงสุด 5 ไฟล์ ขนาดรวมไม่เกิน 15 MiB", "Could not read the certificate. Select the file again.": "อ่านใบรับรองไม่ได้ กรุณาเลือกไฟล์อีกครั้ง",
 "Register your Thai factory": "ลงทะเบียนโรงงานไทย", "Company details": "ข้อมูลบริษัท", "Registered company name (Thai)": "ชื่อจดทะเบียนบริษัท (ภาษาไทย)", "Company or trading name (English)": "ชื่อบริษัทหรือชื่อทางการค้า (ภาษาอังกฤษ)", "Thai company registration number": "เลขทะเบียนนิติบุคคลไทย", "Company website": "เว็บไซต์บริษัท", "Factory street address": "ที่อยู่โรงงาน", "Province": "จังหวัด", "Postal code": "รหัสไปรษณีย์", "Contact person": "ชื่อผู้ติดต่อ", "Role at the company": "ตำแหน่งในบริษัท", "Business email": "อีเมลสำหรับติดต่องาน", "Business telephone": "โทรศัพท์สำหรับติดต่องาน", "Submit for review": "ส่งให้ตรวจสอบ", "Preview application": "ดูตัวอย่างใบสมัคร", "Company registration check": "ตรวจสอบการจดทะเบียนบริษัท", "Application received": "ได้รับใบสมัครแล้ว", "Application preview": "ตัวอย่างใบสมัคร", "Application reference": "เลขอ้างอิงใบสมัคร", "Active registration and company name matched": "เลขทะเบียน ชื่อบริษัท และสถานะดำเนินกิจการตรงกับข้อมูลทะเบียน", "Company record needs review": "ต้องตรวจสอบข้อมูลทะเบียนบริษัทเพิ่มเติม", "Registry unavailable · manual review pending": "ไม่สามารถเข้าถึงทะเบียนได้ · รอตรวจสอบโดยเจ้าหน้าที่", "Registration evidence required": "ต้องใช้หลักฐานการจดทะเบียนเพิ่มเติม", "Registry source": "แหล่งข้อมูลทะเบียน", "Checking registration…": "กำลังตรวจสอบการจดทะเบียน…", "Factory capabilities": "ความสามารถในการผลิตของโรงงาน", "Register your business and tell international buyers what your factory can make.": "ลงทะเบียนบริษัทของคุณและแจ้งให้ผู้ซื้อจากต่างประเทศทราบว่าโรงงานผลิตอะไรได้บ้าง", "We check the registration number and Thai legal name against the Department of Business Development register. Representative authority and factory capabilities need separate review before listing.": "เราตรวจสอบเลขทะเบียนและชื่อจดทะเบียนภาษาไทยกับทะเบียนของกรมพัฒนาธุรกิจการค้า ก่อนแสดงรายชื่อโรงงานต้องตรวจสอบอำนาจของผู้ติดต่อและความสามารถในการผลิตแยกต่างหาก", "The offline demo previews your application in this tab. Use the server edition to submit it for review.": "เดโมออฟไลน์แสดงตัวอย่างใบสมัครในแท็บนี้ ใช้รุ่นเซิร์ฟเวอร์เพื่อส่งใบสมัครให้ตรวจสอบ", "Application details are private during review. Only the registration number is sent to the registry.": "ข้อมูลใบสมัครจะเป็นส่วนตัวระหว่างการตรวจสอบ ระบบจะส่งเฉพาะเลขทะเบียนไปยังฐานข้อมูลทะเบียน", "Pending review before listing": "รอตรวจสอบก่อนแสดงรายชื่อ", "No registry check was run in this preview.": "ไม่มีการตรวจสอบทะเบียนในหน้าตัวอย่างนี้", "Registry number is optional. Leave it blank to request manual review.": "หากไม่มีเลขทะเบียน สามารถเว้นว่างเพื่อขอให้เจ้าหน้าที่ตรวจสอบได้", "Start another application": "เริ่มใบสมัครใหม่", "Open the company registration form": "เปิดแบบฟอร์มลงทะเบียนบริษัท", "Required fields are marked with an asterisk.": "ช่องที่มีเครื่องหมายดอกจันเป็นช่องบังคับ",
   "What do you need made?": "ต้องการสั่งผลิตชิ้นส่วนอะไร",
@@ -3012,7 +3102,7 @@ function quoteTable(columns, rows, title) {
 }
 
 function profileFinding(finding) {
-  const statuses = {supported:'Published support', outside:'Outside published limit', ask:'Needs confirmation'};
+  const statuses = {supported:'Published support', likely:'Likely process fit', reference:'Drawing reference', outside:'Outside published limit', ask:'Needs confirmation'};
   const status = Object.hasOwn(statuses,finding?.status) ? finding.status : 'ask';
   const cell = qEl('div', null, 'q-finding');
   cell.append(qEl('strong',statuses[status],'q-finding-' + status));
@@ -4826,12 +4916,15 @@ function mountReport(root, {report, files, mode, onApprove, onBack, onChange, fi
 return {revisionLabel,focalRequirement,mountReport};
 })();
 bundled["public/comparison.js"] = (() => {
+const {technicalRelevance} = bundled["public/relevance.js"];
 const {capabilitySummary} = bundled["public/capabilities.js"];
 const {focalRequirement, revisionLabel} = bundled["public/report.js"];
 const {showDrawer} = bundled["public/drawer.js"];
 
 const statusText = {
   supported: "Supported by published evidence",
+  likely: "Likely process fit",
+  reference: "Drawing reference",
   ask: "Ask the factory",
   outside: "Outside a published limit"
 };
@@ -4903,10 +4996,32 @@ function dialog(root, title, options = {}) {
   return d;
 }
 
+function relevanceDetails(score) {
+  const details = el("details", "pf-score-details");
+  const summary = el("summary");
+  summary.append(el("span", "", "How relevance is scored"));
+  if (score.percent !== null) summary.append(el("strong", "", score.percent + "%"));
+  details.append(summary);
+  if (!score.total) {
+    details.append(el("p", "", "No technical requirements to score"));
+    return details;
+  }
+  details.append(el("p", "", "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
+  const list = el("dl", "pf-score-counts");
+  for (const [status, label] of [["supported","Published evidence"], ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
+    const item = el("div");
+    item.append(el("dt", "", label), el("dd", "", score[status]));
+    list.append(item);
+  }
+  details.append(list);
+  return details;
+}
+
 function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = {}) {
   const trigger = document.activeElement;
   const d = dialog(root, candidate.name, {kicker: part.id + " / Manufacturer fit report"});
   const body = el("div", "pf-c-modal-body");
+  body.append(relevanceDetails(candidate.relevance ?? technicalRelevance(part, candidate.findings || [])));
   if (candidate.classification === "enquiry") body.append(flag("ask", "Capability to confirm"));
   body.append(el("p", "pf-c-intro", candidate.summary));
   if (candidate.selectionReason && candidate.selectionReason !== candidate.summary) body.append(el("p", "pf-c-intro", candidate.selectionReason));
@@ -4969,7 +5084,7 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
       const link = externalLink(evidence.label || "Published claim", evidence.url);
       if (link) sources.append(link);
     }
-    if (!sources.children.length) {
+    if (!sources.children.length && finding.status !== 'reference') {
       const link = externalLink("View supplier profile", candidate.sourceUrl);
       if (link) sources.append(link);
     }
@@ -5238,7 +5353,16 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   openReport.setAttribute("aria-haspopup", "dialog");
   const arrow = el("span", "pf-card-arrow", "›");
   arrow.setAttribute("aria-hidden","true");
-  card.append(picture,title,openReport,arrow);
+  card.append(picture, title);
+  if (!excluded) {
+    const score = candidate.relevance ?? technicalRelevance(part, candidate.findings || []);
+    const metric = el("span", "pf-score");
+    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", "Technical relevance"));
+    if (score.percent === null) metric.title = "No technical requirements to score";
+    card.append(metric);
+    openReport.setAttribute("aria-describedby", metric.id = "relevance-" + candidate.supplierId);
+  }
+  card.append(openReport, arrow);
   card.addEventListener("click", event => { if (!event.target.closest("button")) openReport.click(); });
   return card;
 }

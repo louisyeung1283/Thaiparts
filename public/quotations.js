@@ -207,7 +207,7 @@ function quoteTable(columns, rows, title) {
 }
 
 function profileFinding(finding) {
-  const statuses = {supported:'Published support', outside:'Outside published limit', ask:'Needs confirmation'};
+  const statuses = {supported:'Published support', likely:'Likely process fit', reference:'Drawing reference', outside:'Outside published limit', ask:'Needs confirmation'};
   const status = Object.hasOwn(statuses,finding?.status) ? finding.status : 'ask';
   const cell = qEl('div', null, 'q-finding');
   cell.append(qEl('strong',statuses[status],'q-finding-' + status));
