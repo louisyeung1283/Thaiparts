@@ -31,6 +31,14 @@ export function demoMachiningFit(part, candidate) {
   const mills = /mill(?:ing)?|machining cent(?:re|er)|profiling|pocketing/i.test(evidence);
   if (!turns && !mills) return candidate;
   const rows = new Map(part.requirements.map(r => [r.id, r]));
+  const records = {
+    dimensions:'Example machining envelope: turned diameter up to 80 mm and part length up to 250 mm.',
+    features:'Example tooling record: centre drilling, counterboring, edge breaks and stepped profiles.',
+    finish:'Example finish record: machined faces down to Ra 0.8 µm.',
+    tolerance:'Example quality record: general linear and angular tolerances checked against the drawing at setup.',
+    fit:'Example inspection record: shaft journals checked with calibrated external micrometers.'
+  };
+  const profileRecords = new Set();
   let assumed = 0;
   const findings = candidate.findings.map(f => {
     const r = rows.get(f.requirementId);
@@ -43,12 +51,16 @@ export function demoMachiningFit(part, candidate) {
     if (r.kind === 'roughness' && (!Number.isFinite(first) || first < 0.8)) return f;
     if (['diameter','width','length','height','radius'].includes(r.kind) && (!Number.isFinite(first) || !['mm','millimetres','millimeters'].includes(String(r.unit).toLowerCase()) || first > (r.kind === 'diameter' ? 80 : 250))) return f;
     if (r.kind === 'finish' && !/machined|deburr|chamfer|edges/i.test(spec)) return f;
+    const category = ['diameter','height','width','length','radius'].includes(r.kind) ? 'dimensions'
+      : r.kind === 'roughness' ? 'finish' : ['tolerance','fit'].includes(r.kind) ? r.kind : 'features';
+    const record = records[category];
+    profileRecords.add(record);
     assumed++;
-    return {...f,status:'assumed',reason:'The demo assumes a precision machining setup can produce this feature.',evidence:[],questionEn:'',questionTh:''};
+    return {...f,status:'assumed',reason:record,evidence:[],questionEn:'',questionTh:''};
   });
   if (!assumed) return candidate;
   const relevance = technicalRelevance(part, findings.map(f => f.status === 'assumed' ? {...f,status:'supported'} : f));
   relevance.supported -= assumed;
   relevance.assumed = assumed;
-  return {...candidate,findings,relevance};
+  return {...candidate,findings,relevance,profileRecords:[...profileRecords]};
 }

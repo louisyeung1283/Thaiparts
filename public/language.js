@@ -1,5 +1,15 @@
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+"Show detailed example profiles":"แสดงตัวอย่างข้อมูลโรงงานแบบละเอียด",
+"Example factory capability record":"ตัวอย่างข้อมูลความสามารถของโรงงาน",
+"Example profile fit":"คะแนนจากโปรไฟล์ตัวอย่าง",
+"Example profile data":"ข้อมูลโปรไฟล์ตัวอย่าง",
+"Example machining envelope: turned diameter up to 80 mm and part length up to 250 mm.":"ตัวอย่างช่วงการผลิต: เส้นผ่านศูนย์กลางงานกลึงสูงสุด 80 มม. และความยาวชิ้นงานสูงสุด 250 มม.",
+"Example tooling record: centre drilling, counterboring, edge breaks and stepped profiles.":"ตัวอย่างเครื่องมือ: เจาะรูนำ คว้านบ่า ลบคม และขึ้นรูปบ่าขั้น",
+"Example finish record: machined faces down to Ra 0.8 µm.":"ตัวอย่างผิวงาน: ความหยาบผิวหลังตัดเฉือนต่ำสุด Ra 0.8 ไมโครเมตร",
+"Example quality record: general linear and angular tolerances checked against the drawing at setup.":"ตัวอย่างการควบคุมคุณภาพ: ตรวจพิกัดความเผื่อเชิงเส้นและเชิงมุมตามแบบเมื่อตั้งเครื่อง",
+"Example inspection record: shaft journals checked with calibrated external micrometers.":"ตัวอย่างการตรวจสอบ: วัดคอเพลาด้วยไมโครมิเตอร์วัดนอกที่สอบเทียบแล้ว",
+"This score includes illustrative machine and inspection records alongside published evidence. Turn off detailed example profiles to compare published evidence alone.":"คะแนนนี้รวมข้อมูลตัวอย่างเครื่องจักรและการตรวจสอบกับหลักฐานที่เผยแพร่ ปิดการแสดงโปรไฟล์ตัวอย่างเพื่อดูคะแนนตามหลักฐานอย่างเดียว",
 "Assumed for demo":"สมมติว่าทำได้สำหรับเดโม",
 "Use demo assumptions":"ใช้สมมติฐานสำหรับเดโม",
 "Demo relevance":"คะแนนตามสมมติฐาน",

@@ -5,7 +5,7 @@ import {showDrawer} from './drawer.js';
 
 const statusText = {
   supported: "Supported by published evidence",
-  assumed: "Assumed for demo",
+  assumed: "Example profile data",
   likely: "Likely process fit",
   reference: "Drawing reference",
   ask: "Ask the factory",
@@ -89,9 +89,9 @@ function relevanceDetails(score) {
     details.append(el("p", "", "No technical requirements to score"));
     return details;
   }
-  details.append(el("p", "", score.assumed ? "This scenario gives full credit to assumed machining capabilities. Published evidence is counted separately. Switch off demo assumptions to see the evidence-only score." : "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
+  details.append(el("p", "", score.assumed ? "This score includes illustrative machine and inspection records alongside published evidence. Turn off detailed example profiles to compare published evidence alone." : "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
   const list = el("dl", "pf-score-counts");
-  for (const [status, label] of [["supported","Published evidence"], ...(score.assumed ? [["assumed","Assumed for demo"]] : []), ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
+  for (const [status, label] of [["supported","Published evidence"], ...(score.assumed ? [["assumed","Example profile data"]] : []), ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
     const item = el("div");
     item.append(el("dt", "", label), el("dd", "", score[status]));
     list.append(item);
@@ -104,6 +104,13 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
   const trigger = document.activeElement;
   const d = dialog(root, candidate.name, {kicker: part.id + " / Manufacturer fit report"});
   const body = el("div", "pf-c-modal-body");
+  if (candidate.profileRecords?.length) {
+    const profile = el("details","pf-score-details");
+    profile.append(el("summary","","Example factory capability record"));
+    const rows = el("ul","pf-profile-record");
+    for (const record of candidate.profileRecords) rows.append(el("li","",record));
+    profile.append(rows); body.append(profile);
+  }
   body.append(relevanceDetails(candidate.relevance ?? technicalRelevance(part, candidate.findings || [])));
   if (candidate.classification === "enquiry") body.append(flag("ask", "Capability to confirm"));
   body.append(el("p", "pf-c-intro", candidate.summary));
@@ -445,7 +452,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   if (!excluded) {
     const score = candidate.relevance ?? technicalRelevance(part, candidate.findings || []);
     const metric = el("span", "pf-score");
-    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", score.assumed ? "Demo relevance" : "Technical relevance"));
+    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", score.assumed ? "Example profile fit" : "Technical relevance"));
     if (score.percent === null) metric.title = "No technical requirements to score";
     card.append(metric);
     openReport.setAttribute("aria-describedby", metric.id = "relevance-" + candidate.supplierId);
@@ -489,7 +496,7 @@ export function mountComparison(root, {report, review, files, mode, onEdit, onRe
       const toggle = el("input");
       toggle.type = "checkbox"; toggle.checked = demoAssumptions;
       toggle.onchange = () => { demoAssumptions = toggle.checked; choose(id); content.querySelector(".pf-demo-choice input")?.focus(); };
-      label.append(toggle,el("span","","Use demo assumptions"));
+      label.append(toggle,el("span","","Show detailed example profiles"));
       content.append(label);
     }
     if (demoAssumptions) scenarios.sort((a,b)=>(b.scenario.relevance?.percent ?? 0)-(a.scenario.relevance?.percent ?? 0));

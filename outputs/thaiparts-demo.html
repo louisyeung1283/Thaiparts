@@ -748,6 +748,7 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
 .pf-score-counts dd{font-weight:700;margin:0}
 @media(max-width:520px){.pf-c-card:has(.pf-score){grid-template-columns:36px minmax(0,1fr) auto 12px;gap:8px}.pf-c-card .pf-company-picture{width:36px;height:36px}.pf-score small{max-width:6rem;text-align:end}}
 
+.pf-profile-record{margin:.7rem 0 .2rem;padding-left:1.2rem;font-size:.91rem;line-height:1.5}.pf-profile-record li+li{margin-top:.35rem}
 .pf-demo-choice{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:.87rem;cursor:pointer}.pf-demo-choice input{accent-color:#8d6c1f}.pf-c-flag.assumed{color:#74561b}
 
 #buyer-assistant{padding:0;background:#fffdf8;color:#22231f;border:1px solid #aaa89c;border-radius:14px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 28px);box-shadow:0 20px 90px #1318124a}
@@ -1039,6 +1040,14 @@ function demoMachiningFit(part, candidate) {
   const mills = /mill(?:ing)?|machining cent(?:re|er)|profiling|pocketing/i.test(evidence);
   if (!turns && !mills) return candidate;
   const rows = new Map(part.requirements.map(r => [r.id, r]));
+  const records = {
+    dimensions:'Example machining envelope: turned diameter up to 80 mm and part length up to 250 mm.',
+    features:'Example tooling record: centre drilling, counterboring, edge breaks and stepped profiles.',
+    finish:'Example finish record: machined faces down to Ra 0.8 µm.',
+    tolerance:'Example quality record: general linear and angular tolerances checked against the drawing at setup.',
+    fit:'Example inspection record: shaft journals checked with calibrated external micrometers.'
+  };
+  const profileRecords = new Set();
   let assumed = 0;
   const findings = candidate.findings.map(f => {
     const r = rows.get(f.requirementId);
@@ -1051,14 +1060,18 @@ function demoMachiningFit(part, candidate) {
     if (r.kind === 'roughness' && (!Number.isFinite(first) || first < 0.8)) return f;
     if (['diameter','width','length','height','radius'].includes(r.kind) && (!Number.isFinite(first) || !['mm','millimetres','millimeters'].includes(String(r.unit).toLowerCase()) || first > (r.kind === 'diameter' ? 80 : 250))) return f;
     if (r.kind === 'finish' && !/machined|deburr|chamfer|edges/i.test(spec)) return f;
+    const category = ['diameter','height','width','length','radius'].includes(r.kind) ? 'dimensions'
+      : r.kind === 'roughness' ? 'finish' : ['tolerance','fit'].includes(r.kind) ? r.kind : 'features';
+    const record = records[category];
+    profileRecords.add(record);
     assumed++;
-    return {...f,status:'assumed',reason:'The demo assumes a precision machining setup can produce this feature.',evidence:[],questionEn:'',questionTh:''};
+    return {...f,status:'assumed',reason:record,evidence:[],questionEn:'',questionTh:''};
   });
   if (!assumed) return candidate;
   const relevance = technicalRelevance(part, findings.map(f => f.status === 'assumed' ? {...f,status:'supported'} : f));
   relevance.supported -= assumed;
   relevance.assumed = assumed;
-  return {...candidate,findings,relevance};
+  return {...candidate,findings,relevance,profileRecords:[...profileRecords]};
 }
 
 return {technicalRelevance,demoMachiningFit};
@@ -2249,6 +2262,16 @@ const offline = (function makeOfflineContext(bundles, suppliers, {briefLimit, cu
 bundled["public/language.js"] = (() => {
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+"Show detailed example profiles":"แสดงตัวอย่างข้อมูลโรงงานแบบละเอียด",
+"Example factory capability record":"ตัวอย่างข้อมูลความสามารถของโรงงาน",
+"Example profile fit":"คะแนนจากโปรไฟล์ตัวอย่าง",
+"Example profile data":"ข้อมูลโปรไฟล์ตัวอย่าง",
+"Example machining envelope: turned diameter up to 80 mm and part length up to 250 mm.":"ตัวอย่างช่วงการผลิต: เส้นผ่านศูนย์กลางงานกลึงสูงสุด 80 มม. และความยาวชิ้นงานสูงสุด 250 มม.",
+"Example tooling record: centre drilling, counterboring, edge breaks and stepped profiles.":"ตัวอย่างเครื่องมือ: เจาะรูนำ คว้านบ่า ลบคม และขึ้นรูปบ่าขั้น",
+"Example finish record: machined faces down to Ra 0.8 µm.":"ตัวอย่างผิวงาน: ความหยาบผิวหลังตัดเฉือนต่ำสุด Ra 0.8 ไมโครเมตร",
+"Example quality record: general linear and angular tolerances checked against the drawing at setup.":"ตัวอย่างการควบคุมคุณภาพ: ตรวจพิกัดความเผื่อเชิงเส้นและเชิงมุมตามแบบเมื่อตั้งเครื่อง",
+"Example inspection record: shaft journals checked with calibrated external micrometers.":"ตัวอย่างการตรวจสอบ: วัดคอเพลาด้วยไมโครมิเตอร์วัดนอกที่สอบเทียบแล้ว",
+"This score includes illustrative machine and inspection records alongside published evidence. Turn off detailed example profiles to compare published evidence alone.":"คะแนนนี้รวมข้อมูลตัวอย่างเครื่องจักรและการตรวจสอบกับหลักฐานที่เผยแพร่ ปิดการแสดงโปรไฟล์ตัวอย่างเพื่อดูคะแนนตามหลักฐานอย่างเดียว",
 "Assumed for demo":"สมมติว่าทำได้สำหรับเดโม",
 "Use demo assumptions":"ใช้สมมติฐานสำหรับเดโม",
 "Demo relevance":"คะแนนตามสมมติฐาน",
@@ -5076,7 +5099,7 @@ const {showDrawer} = bundled["public/drawer.js"];
 
 const statusText = {
   supported: "Supported by published evidence",
-  assumed: "Assumed for demo",
+  assumed: "Example profile data",
   likely: "Likely process fit",
   reference: "Drawing reference",
   ask: "Ask the factory",
@@ -5160,9 +5183,9 @@ function relevanceDetails(score) {
     details.append(el("p", "", "No technical requirements to score"));
     return details;
   }
-  details.append(el("p", "", score.assumed ? "This scenario gives full credit to assumed machining capabilities. Published evidence is counted separately. Switch off demo assumptions to see the evidence-only score." : "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
+  details.append(el("p", "", score.assumed ? "This score includes illustrative machine and inspection records alongside published evidence. Turn off detailed example profiles to compare published evidence alone." : "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded."));
   const list = el("dl", "pf-score-counts");
-  for (const [status, label] of [["supported","Published evidence"], ...(score.assumed ? [["assumed","Assumed for demo"]] : []), ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
+  for (const [status, label] of [["supported","Published evidence"], ...(score.assumed ? [["assumed","Example profile data"]] : []), ["likely","Likely process fit"], ["ask","Unconfirmed"], ["outside","Outside limit"]]) {
     const item = el("div");
     item.append(el("dt", "", label), el("dd", "", score[status]));
     list.append(item);
@@ -5175,6 +5198,13 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
   const trigger = document.activeElement;
   const d = dialog(root, candidate.name, {kicker: part.id + " / Manufacturer fit report"});
   const body = el("div", "pf-c-modal-body");
+  if (candidate.profileRecords?.length) {
+    const profile = el("details","pf-score-details");
+    profile.append(el("summary","","Example factory capability record"));
+    const rows = el("ul","pf-profile-record");
+    for (const record of candidate.profileRecords) rows.append(el("li","",record));
+    profile.append(rows); body.append(profile);
+  }
   body.append(relevanceDetails(candidate.relevance ?? technicalRelevance(part, candidate.findings || [])));
   if (candidate.classification === "enquiry") body.append(flag("ask", "Capability to confirm"));
   body.append(el("p", "pf-c-intro", candidate.summary));
@@ -5516,7 +5546,7 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   if (!excluded) {
     const score = candidate.relevance ?? technicalRelevance(part, candidate.findings || []);
     const metric = el("span", "pf-score");
-    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", score.assumed ? "Demo relevance" : "Technical relevance"));
+    metric.append(el("strong", "", score.percent === null ? "—" : score.percent + "%"), el("small", "", score.assumed ? "Example profile fit" : "Technical relevance"));
     if (score.percent === null) metric.title = "No technical requirements to score";
     card.append(metric);
     openReport.setAttribute("aria-describedby", metric.id = "relevance-" + candidate.supplierId);
@@ -5560,7 +5590,7 @@ function mountComparison(root, {report, review, files, mode, onEdit, onRematch, 
       const toggle = el("input");
       toggle.type = "checkbox"; toggle.checked = demoAssumptions;
       toggle.onchange = () => { demoAssumptions = toggle.checked; choose(id); content.querySelector(".pf-demo-choice input")?.focus(); };
-      label.append(toggle,el("span","","Use demo assumptions"));
+      label.append(toggle,el("span","","Show detailed example profiles"));
       content.append(label);
     }
     if (demoAssumptions) scenarios.sort((a,b)=>(b.scenario.relevance?.percent ?? 0)-(a.scenario.relevance?.percent ?? 0));

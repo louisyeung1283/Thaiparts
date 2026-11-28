@@ -44,7 +44,7 @@ The prototype marks simple nominal dimensions up to 50 mm and ordinary small cha
 
 Each shortlist card shows the share of approved technical requirements the workshop can meet on the available evidence. Published support earns one point, a likely process fit earns half, and an unknown or exceeded limit earns zero. Open the fit report for the breakdown. Quantities, prices and delivery dates are handled in the quotation.
 
-**Use demo assumptions** models a precision machining setup for shortlisted workshops with a relevant process. The demo score identifies assumed features separately from published capabilities. Turn off the option for the evidence-only view. Supplier enquiries use the original findings.
+**Show detailed example profiles** models a precision machining setup for shortlisted workshops with a relevant process. The demo score identifies assumed features separately from published capabilities. Turn off the option for the evidence-only view. Supplier enquiries use the original findings.
 
 ### Architecture
 
