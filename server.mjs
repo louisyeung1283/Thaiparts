@@ -14,6 +14,11 @@ import { answerBuyer } from './src/assistant.mjs';
 import { handleConversationRequest } from './src/conversations.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+try {
+  process.loadEnvFile(path.join(root, '.env'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 const publicRoot = path.join(root, 'public');
 const dataRoot = path.join(root, 'outputs', 'thai-sourcing');
 const suppliers = JSON.parse(await readFile(path.join(dataRoot, 'suppliers.json'), 'utf8'));

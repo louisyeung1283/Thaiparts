@@ -72,7 +72,13 @@ node server.mjs
 
 Open [Thaiparts](http://127.0.0.1:4173) and keep the terminal open. On Windows, `Start-thaiparts.cmd` starts the server and opens the app.
 
-To analyse your own files, set `OPENAI_API_KEY` before starting the server. On Windows, `Start-thaiparts-live.cmd` prompts for the key. The local server accepts PDF, CSV and TXT files, up to 12 files and 25 MiB in total. The default model is `gpt-4.1`. Set `OPENAI_MODEL` to change it.
+To analyse your own files, create a file named `.env` next to `server.mjs`. Add the line below with your own key after the equals sign. Save the file and restart the server. Git ignores this file. The server also accepts `OPENAI_API_KEY` from its environment.
+
+```dotenv
+OPENAI_API_KEY=
+```
+
+On Windows, double-click `Start-thaiparts.cmd` to use the saved key. For a one-time key, `Start-thaiparts-live.cmd` provides a masked prompt. The local server accepts PDF, CSV and TXT files, up to 12 files and 25 MiB in total. The default model is `gpt-4.1`. Set `OPENAI_MODEL` to change it.
 
 Projects and messages expire after four hours of inactivity or when the server restarts. Manufacturer pictures persist on disk. To try both sides of a conversation on one computer, open the supplier link in a second browser tab. A supplier on another device needs a link to a hosted instance.
 
