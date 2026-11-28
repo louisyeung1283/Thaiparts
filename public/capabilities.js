@@ -1,3 +1,4 @@
+import {businessFields,checkLabels} from './business.js';
 const fields = [
   ['process','Process','e.g. CNC turning',120],
   ['machine','Machine or equipment','e.g. CNC lathe with a bar feeder',160],
@@ -28,10 +29,12 @@ export function capabilitySummary(profile) {
   return section;
 }
 
-export function mountCapabilities(root,profile,onSave) {
+export function mountCapabilities(root,profile,onSave,registration) {
   const preview=!onSave;
+  const companyBox=registration?businessFields():null;
+  let requestId=registration && !preview?crypto.randomUUID():null;
   const form=node('form'), rows=node('div'), actions=node('div'), notice=node('p'), result=node('div');
-  const add=node('button','Add a process'), submit=node('button',preview?'Preview profile':'Save capabilities');
+  const add=node('button','Add a process'), submit=node('button',registration ? (preview?'Preview application':'Submit for review') : (preview?'Preview profile':'Save capabilities'));
   add.type='button';submit.type='submit';actions.className='cap-actions';
   add.className='cap-secondary';submit.className='cap-primary';notice.setAttribute('role','status');
   form.className='cap-editor';actions.append(add,submit);
@@ -55,13 +58,32 @@ export function mountCapabilities(root,profile,onSave) {
   for(const record of profile.records) addRecord(record);
   if(!profile.records.length)addRecord();
   let revision=profile.revision;
+  if(companyBox)form.append(companyBox,node('p','Registry number is optional. Leave it blank to request manual review.'),node('h2','Factory capabilities'));
   form.append(rows,actions,notice,result);root.replaceChildren(form);
   form.onsubmit=async event=>{
     event.preventDefault();if(submit.disabled)return;
     const records=[...rows.children].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(i=>[i.name,i.value.trim()])));
     if(records.some(x=>!x.process)){notice.textContent='Enter a process name for each row.';return;}
+    if(registration && !records.length){notice.textContent='Include at least one manufacturing process.';return;}
     submit.disabled=true;
     try{
+      if(registration){
+        const company=Object.fromEntries([...companyBox.querySelectorAll('input')].map(i=>[i.name,i.value.trim()]));
+        if(!preview)notice.textContent='Checking registration…';
+        const receipt=preview?null:await onSave({requestId,company,records});
+        result.replaceChildren(node('h2',preview?'Application preview':'Application received'),node('p',company.legalName));
+        if(receipt){
+          const ref=node('p');ref.append(node('strong','Application reference'),document.createTextNode(' · '+receipt.reference));
+          result.append(ref,node('h3','Company registration check'),node('p',checkLabels[receipt.check.status]),node('p','Pending review before listing'));
+          if(receipt.check.source){const link=node('a','Registry source');link.href=receipt.check.source;link.target='_blank';link.rel='noopener noreferrer';result.append(link);}
+          for(const el of [companyBox,rows,actions])el.hidden=true;
+          const restart=node('button','Start another application');restart.type='button';restart.className='cap-secondary';
+          restart.onclick=()=>manufacturerStart(root.closest('.cap-page').parentElement,registration.submit);result.append(restart);
+        }else{
+          result.append(node('p','No registry check was run in this preview.'),capabilitySummary({records}));
+        }
+        notice.textContent='';result.tabIndex=-1;result.focus();return;
+      }
       const saved=preview?{records}:await onSave({revision,records});
       revision=saved.revision;result.replaceChildren();
       if(preview && records.length)result.append(capabilitySummary(saved));
@@ -71,10 +93,15 @@ export function mountCapabilities(root,profile,onSave) {
   };
 }
 
-export function manufacturerStart(root) {
-  const main=node('section'); main.className='cap-page';
-  const title=node('h1','Your workshop profile');
-  const intro=node('p','Use your private profile link to publish your equipment, materials and working limits. Try the editor below to see what buyers will see.');
-  const box=node('div');main.append(title,intro,node('h2','Try the profile editor'),box);root.replaceChildren(main);
-  mountCapabilities(box,{revision:0,records:[]});
+export function manufacturerStart(root,submit) {
+  const main=node('section');main.className='cap-page';
+  const intro=node('p','Register your business and tell international buyers what your factory can make.');
+  const checks=node('aside');checks.className='cap-check-info';
+  checks.append(node('strong','Company registration check'),node('p','We check the registration number and Thai legal name against the Department of Business Development register. Representative authority and factory capabilities need separate review before listing.'));
+  const box=node('div');
+  main.append(node('h1','Register your Thai factory'),intro,checks,
+    node('p',submit?'Application details are private during review. Only the registration number is sent to the registry.':'The offline demo previews your application in this tab. Use the server edition to submit it for review.'),
+    node('p','Required fields are marked with an asterisk.'),box);
+  root.replaceChildren(main);
+  mountCapabilities(box,{revision:0,records:[]},submit,{submit});
 }

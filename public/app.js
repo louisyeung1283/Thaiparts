@@ -54,7 +54,7 @@ function header() {
     nav.append(navLink('How it works','how-it-works','wide-nav'));
     const processesLink=navLink('Processes','processes');
     if (state.screen==='processes') processesLink.setAttribute('aria-current','page');
-    nav.append(processesLink,navLink('For manufacturers','manufacturers'));
+    nav.append(processesLink,navLink('Register your Thai factory','manufacturers'));
     if (state.project) nav.append(navLink('Your project ↗',state.project.review ? 'compare' : 'report','nav-action'));
   } else {
     const label = document.createElement('span');
@@ -399,7 +399,9 @@ function upload(write) {
 function route() {
   state.pending = null;
   const hash = location.hash.slice(1);
-  if (hash === 'manufacturers') {changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app);}
+  if (hash === 'manufacturers') {changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app,state.config.messaging ? async data=>(await request('/api/manufacturer-applications',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+  })).json() : null);}
   if (hash === 'new') {
     history.replaceState(null,'','#upload');
     return newUpload();

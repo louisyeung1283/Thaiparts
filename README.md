@@ -70,9 +70,9 @@ flowchart TD
     class pictures,thread store
 ```
 
-## For manufacturers
+## Thai factory registration
 
-Open **For manufacturers** on the home page to try the profile editor. Each process has fields for equipment, material grades, working limits, tolerances, inspection and typical batches.
+Choose **Register your Thai factory** to enter company identity, registration number, factory address, business contact and production capabilities. The server saves the application privately and checks the submitted registration number, Thai legal name and operating status against the [Thai DBD register](https://opendata.dbd.go.th/). If the registry is unavailable or the details differ, the application requires manual review. A registry match alone never publishes a listing or confirms that the applicant represents the business. Operator review of representative authority and production capabilities is manual. Application records are stored under `var/manufacturers/applications/`. The offline demo previews the form locally.
 
 To give a workshop editing access on the server, run `node scripts/profile-link.mjs TH-14 http://127.0.0.1:4173` with its directory ID and the address buyers use. Share the resulting private link with that workshop. Published edits are stored on disk and shown as **Workshop-reported capabilities** in the process directory and in newly compared reports. Shortlist checks use the separately sourced catalogue.
 

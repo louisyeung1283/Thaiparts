@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {checkRegistration,registerManufacturer,validateRegistration} from '../src/registration.mjs';
+
+const company={legalName:'บริษัท ตัวอย่าง จำกัด',registrationNumber:'0123456789012',address:'Example industrial estate',province:'Bangkok',postcode:'10110',contact:'Test contact',role:'Sales',email:'sales@example.test',phone:'+66 2000 0000'};
+const input={requestId:randomUUID(),company,records:[{process:'CNC turning'}]};
+const fixture=(name,status='ยังดำเนินกิจการอยู่')=>async url=>{
+  assert.ok(url.endsWith('/'+company.registrationNumber));
+  return Response.json({status:{code:'1000'},data:[{'cd:OrganizationJuristicPerson':{
+    'cd:OrganizationJuristicID':company.registrationNumber,'cd:OrganizationJuristicNameTH':name,'cd:OrganizationJuristicStatus':status
+  }}]});
+};
+
+test('registration check distinguishes identity match, mismatch and missing evidence',async()=>{
+  assert.equal((await checkRegistration(company,fixture(company.legalName))).status,'matched');
+  assert.equal((await checkRegistration(company,fixture('Another company'))).status,'review');
+  assert.equal((await checkRegistration(company,fixture(company.legalName,'เลิก'))).status,'review');
+  assert.equal((await checkRegistration(company,async()=>new Response('',{status:403}))).status,'unavailable');
+  assert.equal((await checkRegistration({...company,registrationNumber:''})).status,'manual');
+  assert.throws(()=>validateRegistration({...input,company:{...company,postcode:'x'}}));
+});
+
+test('submission persists privately, remains pending and retries return the original receipt',async()=>{
+  const temp=await mkdtemp(path.join(tmpdir(),'thaiparts-reg-')),before=process.env.THAIPARTS_PROFILE_DIR;
+  process.env.THAIPARTS_PROFILE_DIR=temp;
+  try{
+    const [a,b]=await Promise.all([registerManufacturer(input,fixture(company.legalName)),registerManufacturer(input,fixture(company.legalName))]);
+    assert.deepEqual(a,b);assert.equal(a.status,'pending_review');assert.equal(a.check.status,'matched');
+    assert.deepEqual(await registerManufacturer(input,async()=>{throw Error('unexpected lookup');}),a);
+    const stored=JSON.parse(await readFile(path.join(temp,'applications',input.requestId+'.json'),'utf8'));
+    assert.equal(stored.company.email,company.email);assert.ok(!('company' in a));
+  }finally{if(before===undefined)delete process.env.THAIPARTS_PROFILE_DIR;else process.env.THAIPARTS_PROFILE_DIR=before;await rm(temp,{recursive:true,force:true});}
+});

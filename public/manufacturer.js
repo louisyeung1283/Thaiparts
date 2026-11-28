@@ -4,7 +4,7 @@ import {mountCapabilities,manufacturerStart} from './capabilities.js';
 installLanguagePicker();
 const match=/^#(TH-\d{2})\.([a-f0-9]{64})$/.exec(location.hash);
 const form=document.querySelector('form'), status=document.querySelector('[role=status]'), picture=document.querySelector('#picture');
-if(!match) manufacturerStart(document.querySelector('main'));
+if(!match) location.replace('/#manufacturers');
 else {
   const [,id,key]=match, endpoint='/api/manufacturers/'+id+'/picture';
   const {suppliers}=await (await fetch('/api/manufacturers')).json();

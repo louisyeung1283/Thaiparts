@@ -103,6 +103,8 @@ html[lang=th] .pf-landing{font-family:Tahoma,'Leelawadee UI',Arial,sans-serif}
 
 .cap-page{width:min(890px,92%);margin:55px auto 80px}.cap-page h1{font-size:clamp(36px,5vw,68px);line-height:1.03;letter-spacing:-.055em;margin:0 0 12px}.cap-page>p{max-width:68ch;color:#5c5d55}.cap-page h2{margin:30px 0 12px;letter-spacing:-.035em}.cap-editor fieldset{min-width:0;margin:18px 0;padding:16px 22px 20px;border:1px solid #cbc6b8;border-radius:8px;background:#fffdf7}.cap-editor legend{font-weight:700;padding:0 8px}.cap-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.cap-fields label{display:grid;gap:4px;font-size:13px;font-weight:600}.cap-fields input{width:100%;padding:9px 11px;background:white;border:1px solid #b7b4a9;border-radius:4px;color:#20201d;font-weight:400}.cap-actions{display:flex;gap:10px;flex-wrap:wrap}.cap-primary,.cap-secondary{padding:9px 16px;border-radius:5px;font-weight:650}.cap-primary{background:#24251f;color:#fffdf7;border:1px solid #24251f}.cap-secondary{background:transparent;border:1px solid #ada99c}.cap-remove{border:0;background:transparent;color:#615b50;text-decoration:underline;margin-top:12px;padding:3px 0;font-size:13px}.cap-editor [role=status]{font-size:14px}.cap-summary{margin:16px 0}.cap-summary h3{font-size:1rem}.cap-summary small{color:#68675c}.cap-summary details{border-bottom:1px solid #c9c5b8;padding:8px 0}.cap-summary summary{cursor:pointer;font-weight:600}.cap-summary dl{display:grid;grid-template-columns:minmax(82px,1fr) 1.8fr;gap:7px 12px;font-size:.87rem}.cap-summary dd{margin:0;overflow-wrap:anywhere}.cap-summary dt{color:#64665b}.cap-identity{display:flex;gap:20px;align-items:center}.cap-identity img{object-fit:contain;border-radius:8px}.cap-page .profile-photo-form input{margin:10px 0;display:block}.cap-page .profile-photo-form button{margin:4px 7px 2px 0}@media(max-width:620px){.cap-fields{grid-template-columns:1fr}.cap-page{margin-top:30px}.cap-editor fieldset{padding:12px 15px}.cap-fields input{font-size:16px}}
 
+.cap-check-info{padding:16px 20px;border-left:3px solid #ab892e;background:#ebe6d9;margin:20px 0}.cap-check-info p{margin:4px 0;max-width:76ch}.cap-editor [tabindex]{outline-offset:5px}.cap-editor fieldset[hidden]{display:none}.cap-editor .cap-actions[hidden]{display:none}
+
 .pf-landing {
   --pf-bg:#171615;
   --pf-paper:#f6f1e7;
@@ -2096,6 +2098,7 @@ const offline = (function makeOfflineContext(bundles, suppliers, {briefLimit, cu
 bundled["public/language.js"] = (() => {
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+"Register your Thai factory": "ลงทะเบียนโรงงานไทย", "Company details": "ข้อมูลบริษัท", "Registered company name (Thai)": "ชื่อจดทะเบียนบริษัท (ภาษาไทย)", "Company or trading name (English)": "ชื่อบริษัทหรือชื่อทางการค้า (ภาษาอังกฤษ)", "Thai company registration number": "เลขทะเบียนนิติบุคคลไทย", "Company website": "เว็บไซต์บริษัท", "Factory street address": "ที่อยู่โรงงาน", "Province": "จังหวัด", "Postal code": "รหัสไปรษณีย์", "Contact person": "ชื่อผู้ติดต่อ", "Role at the company": "ตำแหน่งในบริษัท", "Business email": "อีเมลสำหรับติดต่องาน", "Business telephone": "โทรศัพท์สำหรับติดต่องาน", "Submit for review": "ส่งให้ตรวจสอบ", "Preview application": "ดูตัวอย่างใบสมัคร", "Company registration check": "ตรวจสอบการจดทะเบียนบริษัท", "Application received": "ได้รับใบสมัครแล้ว", "Application preview": "ตัวอย่างใบสมัคร", "Application reference": "เลขอ้างอิงใบสมัคร", "Active registration and company name matched": "เลขทะเบียน ชื่อบริษัท และสถานะดำเนินกิจการตรงกับข้อมูลทะเบียน", "Company record needs review": "ต้องตรวจสอบข้อมูลทะเบียนบริษัทเพิ่มเติม", "Registry unavailable · manual review pending": "ไม่สามารถเข้าถึงทะเบียนได้ · รอตรวจสอบโดยเจ้าหน้าที่", "Registration evidence required": "ต้องใช้หลักฐานการจดทะเบียนเพิ่มเติม", "Registry source": "แหล่งข้อมูลทะเบียน", "Checking registration…": "กำลังตรวจสอบการจดทะเบียน…", "Factory capabilities": "ความสามารถในการผลิตของโรงงาน", "Register your business and tell international buyers what your factory can make.": "ลงทะเบียนบริษัทของคุณและแจ้งให้ผู้ซื้อจากต่างประเทศทราบว่าโรงงานผลิตอะไรได้บ้าง", "We check the registration number and Thai legal name against the Department of Business Development register. Representative authority and factory capabilities need separate review before listing.": "เราตรวจสอบเลขทะเบียนและชื่อจดทะเบียนภาษาไทยกับทะเบียนของกรมพัฒนาธุรกิจการค้า ก่อนแสดงรายชื่อโรงงานต้องตรวจสอบอำนาจของผู้ติดต่อและความสามารถในการผลิตแยกต่างหาก", "The offline demo previews your application in this tab. Use the server edition to submit it for review.": "เดโมออฟไลน์แสดงตัวอย่างใบสมัครในแท็บนี้ ใช้รุ่นเซิร์ฟเวอร์เพื่อส่งใบสมัครให้ตรวจสอบ", "Application details are private during review. Only the registration number is sent to the registry.": "ข้อมูลใบสมัครจะเป็นส่วนตัวระหว่างการตรวจสอบ ระบบจะส่งเฉพาะเลขทะเบียนไปยังฐานข้อมูลทะเบียน", "Pending review before listing": "รอตรวจสอบก่อนแสดงรายชื่อ", "No registry check was run in this preview.": "ไม่มีการตรวจสอบทะเบียนในหน้าตัวอย่างนี้", "Registry number is optional. Leave it blank to request manual review.": "หากไม่มีเลขทะเบียน สามารถเว้นว่างเพื่อขอให้เจ้าหน้าที่ตรวจสอบได้", "Start another application": "เริ่มใบสมัครใหม่", "Open the company registration form": "เปิดแบบฟอร์มลงทะเบียนบริษัท", "Required fields are marked with an asterisk.": "ช่องที่มีเครื่องหมายดอกจันเป็นช่องบังคับ",
   "What do you need made?": "ต้องการสั่งผลิตชิ้นส่วนอะไร",
   "Find Thai manufacturers for your custom parts.": "ค้นหาผู้ผลิตในไทยสำหรับชิ้นส่วนตามแบบของคุณ",
   "Describe the parts you need, or drop your drawings here.": "อธิบายชิ้นส่วนที่ต้องการ หรือลากไฟล์แบบมาวางที่นี่",
@@ -2543,7 +2546,47 @@ function installLanguagePicker() {
 
 return {installLanguagePicker};
 })();
+bundled["public/business.js"] = (() => {
+const companyFields = [
+  ['legalName','Registered company name (Thai)','text',200,true],
+  ['englishName','Company or trading name (English)','text',200,false],
+  ['registrationNumber','Thai company registration number','text',13,false],
+  ['website','Company website','url',300,false],
+  ['address','Factory street address','text',300,true],
+  ['province','Province','text',80,true],
+  ['postcode','Postal code','text',5,true],
+  ['contact','Contact person','text',120,true],
+  ['role','Role at the company','text',100,true],
+  ['email','Business email','email',254,true],
+  ['phone','Business telephone','tel',40,true]
+];
+
+function businessFields(values={}) {
+  const box=document.createElement('fieldset'), title=document.createElement('legend'), grid=document.createElement('div');
+  title.textContent='Company details';grid.className='cap-fields';
+  box.append(title,grid);
+  for(const [key,name,type,length,required] of companyFields){
+    const label=document.createElement('label'), input=document.createElement('input');
+    label.append(document.createTextNode(name),document.createTextNode(required?' *':''));
+    input.name=key;input.type=type;input.maxLength=length;input.required=required;input.value=values[key]||'';
+    if(key==='postcode'||key==='registrationNumber'){input.inputMode='numeric';input.pattern=key==='postcode'?'[0-9]{5}':'[0-9]{13}';}
+    if(key==='website')input.placeholder='https://';
+    label.append(input);grid.append(label);
+  }
+  return box;
+}
+
+const checkLabels={
+  matched:'Active registration and company name matched',
+  review:'Company record needs review',
+  unavailable:'Registry unavailable · manual review pending',
+  manual:'Registration evidence required'
+};
+
+return {companyFields,businessFields,checkLabels};
+})();
 bundled["public/capabilities.js"] = (() => {
+const {businessFields,checkLabels} = bundled["public/business.js"];
 const fields = [
   ['process','Process','e.g. CNC turning',120],
   ['machine','Machine or equipment','e.g. CNC lathe with a bar feeder',160],
@@ -2574,10 +2617,12 @@ function capabilitySummary(profile) {
   return section;
 }
 
-function mountCapabilities(root,profile,onSave) {
+function mountCapabilities(root,profile,onSave,registration) {
   const preview=!onSave;
+  const companyBox=registration?businessFields():null;
+  let requestId=registration && !preview?crypto.randomUUID():null;
   const form=node('form'), rows=node('div'), actions=node('div'), notice=node('p'), result=node('div');
-  const add=node('button','Add a process'), submit=node('button',preview?'Preview profile':'Save capabilities');
+  const add=node('button','Add a process'), submit=node('button',registration ? (preview?'Preview application':'Submit for review') : (preview?'Preview profile':'Save capabilities'));
   add.type='button';submit.type='submit';actions.className='cap-actions';
   add.className='cap-secondary';submit.className='cap-primary';notice.setAttribute('role','status');
   form.className='cap-editor';actions.append(add,submit);
@@ -2601,13 +2646,32 @@ function mountCapabilities(root,profile,onSave) {
   for(const record of profile.records) addRecord(record);
   if(!profile.records.length)addRecord();
   let revision=profile.revision;
+  if(companyBox)form.append(companyBox,node('p','Registry number is optional. Leave it blank to request manual review.'),node('h2','Factory capabilities'));
   form.append(rows,actions,notice,result);root.replaceChildren(form);
   form.onsubmit=async event=>{
     event.preventDefault();if(submit.disabled)return;
     const records=[...rows.children].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(i=>[i.name,i.value.trim()])));
     if(records.some(x=>!x.process)){notice.textContent='Enter a process name for each row.';return;}
+    if(registration && !records.length){notice.textContent='Include at least one manufacturing process.';return;}
     submit.disabled=true;
     try{
+      if(registration){
+        const company=Object.fromEntries([...companyBox.querySelectorAll('input')].map(i=>[i.name,i.value.trim()]));
+        if(!preview)notice.textContent='Checking registration…';
+        const receipt=preview?null:await onSave({requestId,company,records});
+        result.replaceChildren(node('h2',preview?'Application preview':'Application received'),node('p',company.legalName));
+        if(receipt){
+          const ref=node('p');ref.append(node('strong','Application reference'),document.createTextNode(' · '+receipt.reference));
+          result.append(ref,node('h3','Company registration check'),node('p',checkLabels[receipt.check.status]),node('p','Pending review before listing'));
+          if(receipt.check.source){const link=node('a','Registry source');link.href=receipt.check.source;link.target='_blank';link.rel='noopener noreferrer';result.append(link);}
+          for(const el of [companyBox,rows,actions])el.hidden=true;
+          const restart=node('button','Start another application');restart.type='button';restart.className='cap-secondary';
+          restart.onclick=()=>manufacturerStart(root.closest('.cap-page').parentElement,registration.submit);result.append(restart);
+        }else{
+          result.append(node('p','No registry check was run in this preview.'),capabilitySummary({records}));
+        }
+        notice.textContent='';result.tabIndex=-1;result.focus();return;
+      }
       const saved=preview?{records}:await onSave({revision,records});
       revision=saved.revision;result.replaceChildren();
       if(preview && records.length)result.append(capabilitySummary(saved));
@@ -2617,12 +2681,17 @@ function mountCapabilities(root,profile,onSave) {
   };
 }
 
-function manufacturerStart(root) {
-  const main=node('section'); main.className='cap-page';
-  const title=node('h1','Your workshop profile');
-  const intro=node('p','Use your private profile link to publish your equipment, materials and working limits. Try the editor below to see what buyers will see.');
-  const box=node('div');main.append(title,intro,node('h2','Try the profile editor'),box);root.replaceChildren(main);
-  mountCapabilities(box,{revision:0,records:[]});
+function manufacturerStart(root,submit) {
+  const main=node('section');main.className='cap-page';
+  const intro=node('p','Register your business and tell international buyers what your factory can make.');
+  const checks=node('aside');checks.className='cap-check-info';
+  checks.append(node('strong','Company registration check'),node('p','We check the registration number and Thai legal name against the Department of Business Development register. Representative authority and factory capabilities need separate review before listing.'));
+  const box=node('div');
+  main.append(node('h1','Register your Thai factory'),intro,checks,
+    node('p',submit?'Application details are private during review. Only the registration number is sent to the registry.':'The offline demo previews your application in this tab. Use the server edition to submit it for review.'),
+    node('p','Required fields are marked with an asterisk.'),box);
+  root.replaceChildren(main);
+  mountCapabilities(box,{revision:0,records:[]},submit,{submit});
 }
 
 return {capabilitySummary,mountCapabilities,manufacturerStart};
@@ -5274,7 +5343,7 @@ function header() {
     nav.append(navLink('How it works','how-it-works','wide-nav'));
     const processesLink=navLink('Processes','processes');
     if (state.screen==='processes') processesLink.setAttribute('aria-current','page');
-    nav.append(processesLink,navLink('For manufacturers','manufacturers'));
+    nav.append(processesLink,navLink('Register your Thai factory','manufacturers'));
     if (state.project) nav.append(navLink('Your project ↗',state.project.review ? 'compare' : 'report','nav-action'));
   } else {
     const label = document.createElement('span');
@@ -5619,7 +5688,9 @@ function upload(write) {
 function route() {
   state.pending = null;
   const hash = location.hash.slice(1);
-  if (hash === 'manufacturers') {changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app);}
+  if (hash === 'manufacturers') {changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app,state.config.messaging ? async data=>(await request('/api/manufacturer-applications',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+  })).json() : null);}
   if (hash === 'new') {
     history.replaceState(null,'','#upload');
     return newUpload();
