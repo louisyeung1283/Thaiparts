@@ -1,0 +1,148 @@
+export function mountLanding(root, {onUpload, onStart, onDraft, live = false, files = [], brief = ''}) {
+  root.innerHTML = `
+    <div class="pf-landing">
+      <section class="pf-hero" aria-labelledby="pf-hero-title">
+        <div class="pf-hero-lead">
+          <h1 id="pf-hero-title">What do you need made?</h1>
+          <p class="pf-hero-intro">Find Thai manufacturers for your custom parts. Start with a drawing, a parts list or a description of what you need.</p>
+        </div>
+        <form class="pf-composer" id="project-composer" aria-labelledby="pf-hero-title">
+          <label class="pf-sr" for="project-brief">Project brief</label>
+          <textarea id="project-brief" name="brief" rows="2" maxlength="8000" placeholder="Describe the parts you need, or drop your drawings here…"></textarea>
+          <ul class="pf-composer-files" aria-label="Attached files"></ul>
+          <div class="pf-composer-tools">
+            <input id="project-files" type="file" multiple accept=".pdf,.csv,.txt" aria-label="Attach drawings, parts lists or specifications" hidden>
+            <button class="pf-attach" type="button" data-action="attach" title="Attach PDF drawings, CSV parts lists or TXT specifications">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 12 6.5-6.5a3 3 0 0 1 4.2 4.2l-8.2 8.2a5 5 0 0 1-7.1-7.1l8-8"/><path d="m6.9 13.2 7.3-7.3"/></svg>
+              Attach files
+            </button>
+            <span class="pf-formats">PDF, CSV, TXT</span>
+            <button class="pf-start" type="submit" data-action="start" aria-label="Start project" title="Start project" disabled>
+              Start project
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </form>
+        <p id="composer-feedback" class="pf-feedback" role="alert" hidden></p>
+        <div class="pf-composer-meta">
+          <p id="composer-mode"></p>
+          <button class="pf-text-action" type="button" data-action="upload">Upload workspace <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+      <section class="pf-how" id="how-it-works" aria-labelledby="pf-how-title">
+        <h2 id="pf-how-title">How it works</h2>
+        <div class="pf-steps">
+          <div><h3>Prepare the brief</h3><p>Check each requirement against its source. Review the English and Thai documentation your supplier will use.</p></div>
+          <div><h3>Shortlist manufacturers</h3><p>Compare each part with published workshop capabilities. See which dimensions fit and what the supplier needs to confirm.</p></div>
+          <div><h3>Compare quotations</h3><p>Choose which drawings go with each enquiry. Review supplier quotations side by side for price, lead time and terms.</p></div>
+        </div>
+      </section>
+    </div>`;
+  const form = root.querySelector('#project-composer');
+  const notes = root.querySelector('#project-brief');
+  const picker = root.querySelector('#project-files');
+  const submit = form.querySelector('[type="submit"]');
+  const list = form.querySelector('.pf-composer-files');
+  const feedback = root.querySelector('#composer-feedback');
+  const attach = form.querySelector('[data-action="attach"]');
+  const selected = [...files];
+  let submitting = false;
+  notes.value = brief;
+  root.querySelector('#composer-mode').textContent = live
+    ? 'Live analysis sends your brief and files to OpenAI.'
+    : 'You choose which files each workshop receives.';
+
+  function notice(message) {
+    feedback.textContent = message;
+    feedback.hidden = !message;
+  }
+  function updateSubmit() {
+    submit.disabled = submitting || (!notes.value.trim() && !selected.length);
+  }
+  function changed() {
+    updateSubmit();
+    onDraft?.({files:[...selected], brief:notes.value});
+  }
+  function drawFiles() {
+    list.replaceChildren();
+    selected.forEach((file, index) => {
+      const item = document.createElement('li');
+      const name = document.createElement('span');
+      name.className = 'pf-file-name';
+      name.textContent = file.name;
+      name.title = file.name;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove ' + file.name);
+      remove.textContent = '×';
+      remove.addEventListener('click', () => {
+        selected.splice(index, 1);
+        notice('');
+        drawFiles();
+        changed();
+        (list.querySelectorAll('button')[index] || list.querySelector('li:last-child button') || attach).focus();
+      });
+      item.append(name, remove);
+      list.append(item);
+    });
+  }
+  function addFiles(incoming) {
+    const batch = [...incoming];
+    if (!batch.length) return;
+    const unsupported = batch.find(f => !/\.(pdf|csv|txt)$/i.test(f.name));
+    if (unsupported) return notice('Choose PDF, CSV or TXT files. ' + unsupported.name + ' has a different file type.');
+    const byName = new Map(selected.map(f => [f.name.toLowerCase(), f]));
+    const repeated = new Set();
+    for (const file of batch) {
+      const key = file.name.toLowerCase();
+      if (repeated.has(key)) return notice('Give each file a unique name before adding it.');
+      byName.set(key, file);
+      repeated.add(key);
+    }
+    const next = [...byName.values()];
+    if (next.length > 12 || next.reduce((sum, f) => sum + f.size, 0) > 25 * 1024 * 1024) {
+      return notice('Choose up to 12 files, with a combined size of up to 25 MiB.');
+    }
+    selected.splice(0, selected.length, ...next);
+    drawFiles();
+    notice('');
+    changed();
+  }
+  notes.addEventListener('input', () => {notice(''); changed();});
+  notes.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      if (!submit.disabled) form.requestSubmit();
+    }
+  });
+  attach.addEventListener('click', () => picker.click());
+  picker.addEventListener('change', () => {addFiles(picker.files); picker.value = '';});
+  form.addEventListener('dragover', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    form.classList.add('is-dragging');
+  });
+  form.addEventListener('dragleave', event => {
+    if (!form.contains(event.relatedTarget)) form.classList.remove('is-dragging');
+  });
+  form.addEventListener('drop', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    form.classList.remove('is-dragging');
+    addFiles(event.dataTransfer.files);
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submitting = true;
+    updateSubmit();
+    notice('');
+    try { await onStart({files:[...selected], brief:notes.value}); }
+    catch (error) { notice(error.message || 'Could not open the project. Please try again.'); }
+    finally { submitting = false; updateSubmit(); }
+  });
+  root.querySelector('[data-action="upload"]').addEventListener('click', onUpload);
+  drawFiles();
+  updateSubmit();
+}

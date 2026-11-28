@@ -1,0 +1,3 @@
+part_id,revision,part_name,units_per_set,sets_requested,total_units,drawing_page
+K-101,A,Fascia rail,1,50,50,1
+K-102,A,Label cover,2,50,100,2

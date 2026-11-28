@@ -1,0 +1,268 @@
+{
+  "as_of": "2026-11-27",
+  "scope": "Manually reviewed starter sample across Thai production sites and specialties, weighted towards sheet metal. Blank fields and limits omitted from claims represent unknowns. No supplier has been contacted. Published claims are not job confirmations.",
+  "sources": [
+    {
+      "source": "BOI BUILD parts-maker directory",
+      "use": "Supplier discovery",
+      "access": "Searchable website",
+      "url": "https://build.boi.go.th/EN/sourcing-data",
+      "fields": "Supplier names, industries, products and individual profiles. Browse by product or industry, then follow the company page.",
+      "limitation": "Public lookup. No bulk licence or public matching API established in this review."
+    },
+    {
+      "source": "EMIDAS Thailand",
+      "use": "Supplier discovery",
+      "access": "Process-filtered listings",
+      "url": "https://thai.emidas.com/en/process/mass/43",
+      "fields": "Process taxonomy, company profiles, materials, equipment or examples where supplied.",
+      "limitation": "Coverage and detail vary. Directory entries are self-reported. Bulk reuse permission was not established."
+    },
+    {
+      "source": "Supplier websites",
+      "use": "Technical matching",
+      "access": "Individual service pages",
+      "url": "https://www.eaksiamsteel.com/index.php?page=bending",
+      "fields": "Material-specific operations and machine limits. The Suppliers tab and JSON give one source per company.",
+      "limitation": "Public claims can become stale. Each number must stay attached to its operation. Recheck terms before systematically copying profiles."
+    },
+    {
+      "source": "Department of Industrial Works",
+      "use": "Find registered factory sites",
+      "access": "Regional Excel selector",
+      "url": "https://userdb.diw.go.th/factoryPublic/tumbol.asp",
+      "fields": "Select a region and province via DIW's official download interface. Identify additional registered factory leads.",
+      "limitation": "Coverage follows DIW's stated registration threshold and operating-status exclusions. Very small workshops can be absent. Bulk files are linked, not packaged."
+    },
+    {
+      "source": "Ministry of Industry factory register",
+      "use": "Match facility names",
+      "access": "Paged RDF/XML viewer",
+      "url": "https://openapi.industry.go.th/gdcatalog/Factory_Data_RDF.php",
+      "fields": "FID (facility ID), FNAME (site), ONAME (operator), OBJECT (activity), FPROVNAME (province), Last_update. Prefer a site ID plus operator and province when joining.",
+      "limitation": "Catalogue lists 'Others License'. Verify the downstream terms for a commercial mirror. The published viewer exposes records in pages."
+    },
+    {
+      "source": "Ministry of Industry data catalogue",
+      "use": "Understand fields and terms",
+      "access": "Data dictionary and metadata",
+      "url": "https://gdcatalog.go.th/dataset/gdpublish-ops_13_01",
+      "fields": "Register scope, publisher, 76 provincial offices, resource links, spreadsheet field dictionary and licence label.",
+      "limitation": "A register match establishes a recorded facility. A broad activity code does not establish a material or a tolerance."
+    },
+    {
+      "source": "DIW Group 3 factories",
+      "use": "Registry expansion",
+      "access": "CSV catalogue and preview",
+      "url": "https://new-migrate.data.go.th/en/dataset/factype31",
+      "fields": "Group 3 licence records, factory type, activity and location where published. Catalogue labels the resource 'Open Data Common'.",
+      "limitation": "Subset of licensed factories. Check the applicable resource licence/version before redistribution. Keep only business fields you need."
+    },
+    {
+      "source": "Department of Business Development",
+      "use": "Check legal entities",
+      "access": "JSON lookup catalogue",
+      "url": "https://data.go.th/en/dataset/dataset_11_0313",
+      "fields": "13-digit juristic ID, legal status, Thai/English names, registered office, activity and incorporation date. Listed as 'Open Data Common'.",
+      "limitation": "Registered office and production site can differ. This is a lookup by juristic ID. Check the linked service for access terms."
+    },
+    {
+      "source": "DBD DataWarehouse+",
+      "use": "Resolve legal names",
+      "access": "Web lookup",
+      "url": "https://datawarehouse2.dbd.go.th/",
+      "fields": "Use the DBD service for company identity when a supplier uses a trading name.",
+      "limitation": "Financial or registration data does not establish order-book availability. No bulk access assumed."
+    },
+    {
+      "source": "IAF CertSearch",
+      "use": "Check a claimed accredited certificate",
+      "access": "Search by name or certificate number",
+      "url": "https://support.iafcertsearch.org/verifiers/search",
+      "fields": "Cross-check the certificate and supplier site/scope if a buyer specifies a management-system certification.",
+      "limitation": "Verification plan/credits can apply. A public ISO logo is a supplier claim until checked. No certificates verified in this pack."
+    },
+    {
+      "source": "BOI buyer/supplier enquiry form",
+      "use": "Design buyer intake",
+      "access": "Public form fields",
+      "url": "https://build.boi.go.th/EN/create-buyer-form",
+      "fields": "Product entries, materials, manufacturing process, specifications, production amount, price, attachments. Use as a reference when designing a private RFQ.",
+      "limitation": "Registration for submissions. The form describes public listing for 30 days. Use synthetic or buyer-approved files in your own flow."
+    },
+    {
+      "source": "Thai Subcontracting Promotion Association",
+      "use": "Recruit suppliers",
+      "access": "Association services",
+      "url": "https://thaisubcon.com/services",
+      "fields": "Industrial network and member services. A route to invite shops with little public web presence.",
+      "limitation": "Treat membership as a discovery lead. Partnership or permission would be needed for a non-public member feed."
+    },
+    {
+      "source": "Rat Rig panel CAD",
+      "use": "Optional CAD test input",
+      "access": "DXF and STEP repository",
+      "url": "https://github.com/Rat-Rig/RatRig-Panels",
+      "fields": "Actual panel geometries and revisioned files. The bundle includes an original buyer PDF instead.",
+      "limitation": "Repository includes a licence file with non-commercial/share-alike terms. Check the full licence and scope for the exact file before use."
+    },
+    {
+      "source": "Rat Rig repository licence",
+      "use": "Check reuse of CAD",
+      "access": "Project licence text",
+      "url": "https://github.com/Rat-Rig/RatRig-Panels/blob/main/LICENSE",
+      "fields": "Rights text applicable to the optional CAD source. Keep attribution and licence with any approved use.",
+      "limitation": "The hackathon bundle redistributes none of these CAD files."
+    },
+    {
+      "source": "Thailand Economic Monitor, February 2026",
+      "use": "Market context",
+      "access": "World Bank report summary",
+      "url": "https://www.worldbank.org/en/country/thailand/publication/thailand-economic-monitor-february-2026-advanced-green-manufacturing-for-growth",
+      "fields": "Manufacturing represents approx. 25% of GDP and more than 6.2 million jobs, per the World Bank.",
+      "limitation": "Sector-wide context. Do not convert the GDP share into platform revenue."
+    },
+    {
+      "source": "2022 Business and Industrial Census",
+      "use": "Market context",
+      "access": "NSO manufacturing report, Tables A/B and sector breakdown",
+      "url": "https://www.nso.go.th/nsoweb/storage/title_presentation/2023/20231228133042_98395.pdf",
+      "fields": "35,927 fabricated-metal establishments and 407,298 persons engaged. Underlying statistics refer to 2021.",
+      "limitation": "Includes many types of metalworking. Export-ready contract shops are a subset. Counts are historical."
+    },
+    {
+      "source": "SUBCON Thailand 2026 results",
+      "use": "Buyer demand context",
+      "access": "BOI post-event report",
+      "url": "https://www.boi.go.th/upload/content/PR76_2569EN.pdf",
+      "fields": "Over 9,600 business matches and an estimated THB 23 billion in potential parts trade at the May 2026 event.",
+      "limitation": "Event matches can involve repeat participants. Estimated trade is separate from completed sales."
+    }
+  ],
+  "fields": [
+    {
+      "field": "Part identity and revision",
+      "origin": "Buyer input",
+      "collect": "Part ID, revision, drawing page, quantity per assembly and assembly quantity.",
+      "rule": "Keep IDs and revisions verbatim. A mismatch between a drawing and the BOM prompts buyer review."
+    },
+    {
+      "field": "Process and material",
+      "origin": "Mixed",
+      "collect": "Supplier service page plus the buyer's exact grade, thickness, finishing and process constraints.",
+      "rule": "A family such as stainless steel only supports a partial match for SUS304. Preserve units and grade strings."
+    },
+    {
+      "field": "Working limits and tolerances",
+      "origin": "Mixed",
+      "collect": "Operation-specific limits, material, unit and source. Ask about tooling, tolerances or finish if missing.",
+      "rule": "Compare like with like. Laser-bed length, bend length and coating-line length describe different operations."
+    },
+    {
+      "field": "Order size and delivery",
+      "origin": "Supplier reply",
+      "collect": "Quantity, sample run, MOQ, earliest ship date, lead time, delivery location and date of reply.",
+      "rule": "A historical output or standard lead time does not establish an available slot for this job."
+    },
+    {
+      "field": "Pricing and currency",
+      "origin": "Supplier quote",
+      "collect": "Unit price, currency, lot size, tooling/setup, freight/tax, validity and inclusions.",
+      "rule": "Separate one-off costs from per-piece costs. Mark missing freight and tax as unknown."
+    },
+    {
+      "field": "Capacity for smaller shops",
+      "origin": "Supplier opt-in",
+      "collect": "Availability window, process, date updated and permission to publish it.",
+      "rule": "Use a dated reply or a shop-updated profile. Never infer free capacity from a short profile or headcount."
+    },
+    {
+      "field": "Quality / safety / ethical sourcing",
+      "origin": "Buyer requirements and evidence",
+      "collect": "Certificate scope/site/expiry, inspection approach, audit or visit where required.",
+      "rule": "Track 'claimed', 'independently checked' and 'not provided'. Site conditions need evidence beyond a listing."
+    },
+    {
+      "field": "Confidentiality and disclosure",
+      "origin": "Buyer choice",
+      "collect": "Which part/specification may be shared, with whom and at which stage.",
+      "rule": "Show only the approved capability summary first. Seek buyer approval before sharing files. Permission to save a reusable shop fact is separate from access to a buyer drawing."
+    },
+    {
+      "field": "Missing capabilities",
+      "origin": "Supplier opt-in",
+      "collect": "A short Thai enquiry, shop reply, evidence date and which facts the shop agrees to retain.",
+      "rule": "An unanswered field stays unknown. Keep an 'ask the shop' path for suppliers with sparse profiles."
+    },
+    {
+      "field": "Bilingual enquiry and quote",
+      "origin": "Generated draft, human confirmation",
+      "collect": "Source Thai/English, normalized units, original grade codes and explicit unknowns.",
+      "rule": "Keep drawing identifiers and exact numbers unchanged through translation. Buyer and shop approve technical wording."
+    },
+    {
+      "field": "Supplier identity and duplicates",
+      "origin": "Registry + supplier source",
+      "collect": "Factory/site ID, legal entity ID, source URL, Thai/English names, province and site when confirmed.",
+      "rule": "One company can have multiple factories. Confirm the facility doing the job before merging capabilities."
+    }
+  ],
+  "glossary": [
+    {
+      "en": "laser cutting",
+      "th": "ตัดเลเซอร์"
+    },
+    {
+      "en": "bending",
+      "th": "พับโลหะ"
+    },
+    {
+      "en": "bend length",
+      "th": "ความยาวแนวพับ"
+    },
+    {
+      "en": "sheet thickness",
+      "th": "ความหนาแผ่น"
+    },
+    {
+      "en": "stainless steel",
+      "th": "สแตนเลส"
+    },
+    {
+      "en": "aluminium",
+      "th": "อะลูมิเนียม"
+    },
+    {
+      "en": "acrylic",
+      "th": "อะคริลิก"
+    },
+    {
+      "en": "powder coating",
+      "th": "พ่นสีฝุ่น"
+    },
+    {
+      "en": "CNC turning",
+      "th": "กลึง CNC"
+    },
+    {
+      "en": "injection moulding",
+      "th": "ฉีดพลาสติก"
+    },
+    {
+      "en": "minimum order quantity",
+      "th": "จำนวนสั่งซื้อขั้นต่ำ"
+    },
+    {
+      "en": "request for quotation",
+      "th": "ขอใบเสนอราคา"
+    },
+    {
+      "en": "delivery date",
+      "th": "วันส่งมอบ"
+    },
+    {
+      "en": "tolerance",
+      "th": "ค่าความคลาดเคลื่อนที่ยอมรับได้"
+    }
+  ]
+}

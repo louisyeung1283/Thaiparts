@@ -1,0 +1,1719 @@
+[
+  {
+    "supplier_id": "TH-01",
+    "name": "Eak Siam Steel",
+    "province": "Bangkok",
+    "sector": "Sheet metal",
+    "source_type": "Supplier website",
+    "source_url": "https://www.eaksiamsteel.com/index.php?page=bending",
+    "claims": [
+      {
+        "processes": [
+          "bending"
+        ],
+        "materials": [
+          "stainless steel",
+          "steel",
+          "aluminium",
+          "brass",
+          "copper"
+        ],
+        "note": "Published bending envelope. Grade, tooling and achievable length at the chosen thickness require review.",
+        "limits": {
+          "max_bend_length_mm": 3000,
+          "min_thickness_mm": 0.5,
+          "max_thickness_mm": 6
+        }
+      },
+      {
+        "processes": [
+          "laser cutting",
+          "plasma cutting",
+          "welding"
+        ],
+        "materials": [],
+        "note": "Other services listed on the same page.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-02",
+    "name": "Jinpao Precision Industry",
+    "province": "Samut Prakan",
+    "sector": "Sheet metal",
+    "source_type": "Supplier website",
+    "source_url": "https://www.jinpao.co.th/services-9",
+    "claims": [
+      {
+        "processes": [
+          "bending"
+        ],
+        "materials": [],
+        "note": "Press brake working length. The page gives no numeric bending thickness for a given grade.",
+        "limits": {
+          "max_bend_length_mm": 4300
+        }
+      },
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [
+          "mild steel"
+        ],
+        "note": "Published limit applies to cutting.",
+        "limits": {
+          "max_thickness_mm": 25
+        }
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-03",
+    "name": "Ohkuma Ind. (Thailand)",
+    "province": "Chonburi",
+    "sector": "Sheet metal",
+    "source_type": "Supplier website",
+    "source_url": "https://ohkuma-ind.co.th/%E4%BC%9A%E7%A4%BE%E6%A1%88%E5%86%85-%E3%82%BF%E3%82%A4%E3%81%AE%E7%B2%BE%E5%AF%86%E6%9D%BF%E9%87%91%E5%8A%A0%E5%B7%A5/",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting",
+          "plasma cutting"
+        ],
+        "materials": [
+          "aluminium",
+          "stainless steel",
+          "mild steel"
+        ],
+        "note": "Accepts varied low-volume work, described as single pieces to a few hundred pieces per month.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "bending",
+          "welding"
+        ],
+        "materials": [],
+        "note": "The listed historical output measures past production. A delivery date needs a fresh reply.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-04",
+    "name": "P&S Stainless Steel Center",
+    "province": "Samut Prakan",
+    "sector": "Sheet metal",
+    "source_type": "Supplier directory profile",
+    "source_url": "https://thai.emidas.com/en/company/detail/111",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting",
+          "plasma cutting",
+          "bending",
+          "rolling",
+          "welding"
+        ],
+        "materials": [],
+        "note": "34 employees on the supplier profile.",
+        "limits": {}
+      },
+      {
+        "processes": [],
+        "materials": [
+          "aluminium",
+          "stainless steel",
+          "brass"
+        ],
+        "note": "Company-level material tags. Ask which grades and dimensions suit each operation.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-05",
+    "name": "Idea Metalwork",
+    "province": "Samut Prakan",
+    "sector": "Fabrication and machining",
+    "source_type": "Supplier directory profile",
+    "source_url": "https://thai.emidas.com/en/company/detail/1164",
+    "claims": [
+      {
+        "processes": [
+          "bending",
+          "machining",
+          "painting",
+          "coating"
+        ],
+        "materials": [],
+        "note": "Public capability categories and service summary.",
+        "limits": {}
+      },
+      {
+        "processes": [],
+        "materials": [
+          "SUS304",
+          "SS400"
+        ],
+        "note": "Both grades are named on a past fabricated-part example. Ask about current availability.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-06",
+    "name": "J. Metal Solution",
+    "province": "Samut Sakhon",
+    "sector": "Sheet metal",
+    "source_type": "Supplier website",
+    "source_url": "https://jmetalsolution.com/our-services/",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [
+          "steel",
+          "stainless steel"
+        ],
+        "note": "Sheet cutting by material.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "bending",
+          "V-cutting",
+          "metal fabrication"
+        ],
+        "materials": [],
+        "note": "Also advertises fabricated steel, stainless and brass work to customer drawings.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-07",
+    "name": "Opor Engineering",
+    "province": "Samut Sakhon",
+    "sector": "Fabrication and machining",
+    "source_type": "Supplier website",
+    "source_url": "https://www.opor-engineering.com/",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting",
+          "waterjet cutting",
+          "bending",
+          "CNC turning",
+          "stamping"
+        ],
+        "materials": [],
+        "note": "Made-to-order services. Process-specific working dimensions need confirmation.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "stamping"
+        ],
+        "materials": [
+          "stainless steel",
+          "aluminium"
+        ],
+        "note": "Material and process appear together in the service description.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-08",
+    "name": "Unity Metal",
+    "province": null,
+    "sector": "Sheet metal",
+    "source_type": "Supplier website",
+    "source_url": "https://www.unitymetal.co.th/เลเซอร์",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [
+          "stainless steel"
+        ],
+        "note": "Published stainless cutting limit.",
+        "limits": {
+          "max_thickness_mm": 20
+        }
+      },
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [
+          "aluminium alloy"
+        ],
+        "note": "Published aluminium cutting limit.",
+        "limits": {
+          "max_thickness_mm": 15
+        }
+      },
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [],
+        "note": "Machine table on the laser page.",
+        "limits": {
+          "max_sheet_width_mm": 2000,
+          "max_sheet_length_mm": 6000
+        }
+      },
+      {
+        "processes": [
+          "bending",
+          "rolling",
+          "welding"
+        ],
+        "materials": [],
+        "note": "The laser table size does not establish maximum bend length.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-09",
+    "name": "PNS Metalwork",
+    "province": "Samut Sakhon",
+    "sector": "Sheet metal",
+    "source_type": "Supplier website",
+    "source_url": "https://pns-metalwork.com/",
+    "claims": [
+      {
+        "processes": [
+          "bending"
+        ],
+        "materials": [
+          "steel",
+          "stainless steel",
+          "aluminium"
+        ],
+        "note": "The service menu lists a bending page for each material.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "laser cutting",
+          "V-cutting"
+        ],
+        "materials": [],
+        "note": "Thai-language fabrication service menu.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-10",
+    "name": "Bangkok Metal Fabrication",
+    "province": "Samut Sakhon",
+    "sector": "Sheet metal",
+    "source_type": "Supplier directory profile",
+    "source_url": "https://thai.emidas.com/en/company/detail/125",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting",
+          "punching",
+          "bending",
+          "rolling",
+          "welding",
+          "painting"
+        ],
+        "materials": [],
+        "note": "Offers several operations at one supplier. Paint type and maximum workpiece size need confirmation.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-11",
+    "name": "KK Parts and Coat",
+    "province": "Samut Prakan",
+    "sector": "Fabrication and finishing",
+    "source_type": "Supplier website",
+    "source_url": "https://kkpc.co.th/",
+    "claims": [
+      {
+        "processes": [
+          "coating"
+        ],
+        "materials": [],
+        "note": "Published maximum length for coating parts. Ask which coating line applies.",
+        "limits": {
+          "max_part_length_mm": 6500
+        }
+      },
+      {
+        "processes": [
+          "powder coating",
+          "laser cutting",
+          "bending",
+          "welding",
+          "stamping"
+        ],
+        "materials": [],
+        "note": "Fabrication and finishing options listed. Confirm material, coating specification and schedule.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-12",
+    "name": "Guenter",
+    "province": null,
+    "sector": "Laser cutting",
+    "source_type": "Supplier website",
+    "source_url": "https://www.guenter.co.th/service/laser-cutting/",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [
+          "acrylic"
+        ],
+        "note": "Acrylic-specific published thickness range.",
+        "limits": {
+          "min_thickness_mm": 3,
+          "max_thickness_mm": 10
+        }
+      },
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [
+          "stainless steel"
+        ],
+        "note": "Stainless-specific thickness range.",
+        "limits": {
+          "min_thickness_mm": 0.5,
+          "max_thickness_mm": 25
+        }
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-13",
+    "name": "Cityart Aluminium Works",
+    "province": "Bangkok",
+    "sector": "Panel cutting",
+    "source_type": "Supplier website",
+    "source_url": "https://www.cityart.co.th/en/competencies/die-cutting",
+    "claims": [
+      {
+        "processes": [
+          "laser cutting"
+        ],
+        "materials": [
+          "acrylic"
+        ],
+        "note": "Lists computer-controlled laser work for acrylic, prototypes and short runs.",
+        "limits": {}
+      },
+      {
+        "processes": [],
+        "materials": [
+          "polycarbonate",
+          "aluminium",
+          "stainless steel"
+        ],
+        "note": "Other material families on the fabrication page. Confirm cutting process by material.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-14",
+    "name": "A.T. Industrial Part",
+    "province": "Samut Prakan",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://atindustrialpart.com/en/about",
+    "claims": [
+      {
+        "processes": [
+          "CNC turning"
+        ],
+        "materials": [
+          "SS400",
+          "stainless steel 303",
+          "stainless steel 304",
+          "aluminium 6061-T6",
+          "aluminium 6063",
+          "brass",
+          "copper",
+          "POM",
+          "nylon"
+        ],
+        "note": "Makes custom machined parts to buyer drawings. Good comparison case for a shaft or spacer.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-15",
+    "name": "Leelawattana",
+    "province": "Nakhon Pathom",
+    "sector": "Casting",
+    "source_type": "Supplier directory profile",
+    "source_url": "https://thai.emidas.com/en/company/detail/147",
+    "claims": [
+      {
+        "processes": [
+          "metal casting"
+        ],
+        "materials": [],
+        "note": "Foundry services and machine parts. The profile lists ten employees.",
+        "limits": {}
+      },
+      {
+        "processes": [],
+        "materials": [
+          "FC",
+          "FCD",
+          "SCM440",
+          "S45C"
+        ],
+        "note": "Codes listed in the profile. No bending capability is recorded in this seed.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-16",
+    "name": "Infus Medical",
+    "province": null,
+    "sector": "Injection moulding",
+    "source_type": "Supplier website",
+    "source_url": "https://www.infus.com/capabilities/injection-molding/",
+    "claims": [
+      {
+        "processes": [
+          "injection moulding"
+        ],
+        "materials": [
+          "ABS",
+          "PC",
+          "PVC",
+          "TPE",
+          "TPU",
+          "LSR"
+        ],
+        "note": "Medical contract manufacturing. Confirm sector fit, tooling cost and the facility that would perform the work.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-27",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-17",
+    "name": "Technic Enterprise & Technology",
+    "province": "Samut Prakan",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://technic-enterprise.com/en/swiss-type-cnc-lathe-en/",
+    "claims": [
+      {
+        "processes": [
+          "Swiss-type CNC turning",
+          "CNC turning"
+        ],
+        "materials": [
+          "SUS303 stainless steel",
+          "440C stainless steel",
+          "beryllium copper",
+          "A6061 aluminium"
+        ],
+        "note": "Its Hardinge Conquest ST216 accepts bar up to 16 mm diameter for Swiss turning. Live tools can cross-drill and mill slots. The supplier lists pins, bushings and small shafts as typical parts.",
+        "limits": {
+          "max_bar_diameter_mm": 16
+        }
+      },
+      {
+        "processes": [
+          "CNC turning"
+        ],
+        "materials": [],
+        "note": "The supplier directs larger diameters to its conventional CNC lathes. Request the working envelope for the proposed part.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-18",
+    "name": "Jinkin Tech",
+    "province": "Samut Prakan",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://www.jkt.co.th/en/services",
+    "location_source_url": "https://www.jkt.co.th/en/contact",
+    "claims": [
+      {
+        "processes": [
+          "CNC turning"
+        ],
+        "materials": [
+          "steel"
+        ],
+        "note": "Its bar-fed shaft machining service lists diameters from 3 to 300 mm. Ask whether the specified steel grade, length and tolerances suit the chosen setup.",
+        "limits": {
+          "min_shaft_diameter_mm": 3,
+          "max_shaft_diameter_mm": 300
+        }
+      },
+      {
+        "processes": [
+          "Swiss-type CNC turning",
+          "CNC turning"
+        ],
+        "materials": [],
+        "note": "Its separate Swiss turning service covers microshafts from 1 to 12 mm diameter.",
+        "limits": {
+          "min_shaft_diameter_mm": 1,
+          "max_shaft_diameter_mm": 12
+        }
+      },
+      {
+        "processes": [
+          "CNC pipe turning"
+        ],
+        "materials": [
+          "steel",
+          "stainless steel",
+          "alloy steel"
+        ],
+        "note": "The pipe-turning service names steel, stainless and alloy steel tube stock.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-19",
+    "name": "N T Design Engineering",
+    "province": "Samut Prakan",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://ntdesignengineeringth.com/en/machinery",
+    "claims": [
+      {
+        "processes": [
+          "CNC turning"
+        ],
+        "materials": [],
+        "note": "The Bang Phli shop lists two Takisawa TC-2 CNC lathes for repeatable turned components.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "conventional turning"
+        ],
+        "materials": [],
+        "note": "The shop lists a separate CS-660 × 2200G lathe for shafts up to 2,200 mm long.",
+        "limits": {
+          "max_shaft_length_mm": 2200
+        }
+      },
+      {
+        "processes": [
+          "CNC milling"
+        ],
+        "materials": [],
+        "note": "The shop lists an Okuma Howa CNC mill for machining complex shapes.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-20",
+    "name": "Siam Local Part",
+    "province": "Samut Prakan",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://www.siamlocalpart.co.th/en/services/turning/",
+    "claims": [
+      {
+        "processes": [
+          "automatic lathe turning"
+        ],
+        "materials": [
+          "brass"
+        ],
+        "note": "The supplier turns small brass parts on automatic lathes. It prefers diameters up to 20 mm and reviews larger parts individually. It gives an approximate order minimum of 5,000–10,000 per item, dependent on the part.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-21",
+    "name": "Katayama Micronics Precision (Thailand)",
+    "province": "Phra Nakhon Si Ayutthaya",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://katayama-mp.co.th/facility-information",
+    "location_source_url": "https://www.katayama-mp.co.th/index.php",
+    "claims": [
+      {
+        "processes": [
+          "Swiss-type CNC turning",
+          "CNC turning"
+        ],
+        "materials": [],
+        "note": "The Thai factory lists Swiss-type automatic CNC lathes for complex vehicle, medical-device and electronic components.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "barrel polishing",
+          "deburring"
+        ],
+        "materials": [],
+        "note": "Centrifugal barrel machines polish and deburr machined parts.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "electroless nickel plating"
+        ],
+        "materials": [
+          "steel",
+          "stainless steel"
+        ],
+        "note": "The facility lists electroless nickel plating on steel and stainless steel parts.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-22",
+    "name": "Nihon Seiki Thai",
+    "province": "Phra Nakhon Si Ayutthaya",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://www.nihonseikithai.co.th/global",
+    "claims": [
+      {
+        "processes": [
+          "NC turning"
+        ],
+        "materials": [],
+        "note": "The supplier identifies combined numerically controlled lathes for precision parts at its main plant in Ayutthaya and a second plant in Khon Kaen.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-23",
+    "name": "E&H Precision (Thailand)",
+    "province": "Chonburi",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://ehprecision.com/en/global/",
+    "claims": [
+      {
+        "processes": [
+          "CNC turning",
+          "cam lathe turning"
+        ],
+        "materials": [],
+        "note": "The Thailand operation in Amata City Chonburi manufactures precision metal components. The company identifies CNC and cam lathes at its Thai sites.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-24",
+    "name": "MFD Precision (Thailand)",
+    "province": "Phra Nakhon Si Ayutthaya",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://mfdprecision.com/wp-content/uploads/2023/10/MFD-company-profile_2023_v3.pdf",
+    "location_source_url": "https://mfdprecision.com/",
+    "claims": [
+      {
+        "processes": [
+          "CNC turning",
+          "automatic lathe turning"
+        ],
+        "materials": [],
+        "note": "The Thai factory profile lists Cincom, Star, Tsugami and Miyano automatic CNC lathes. It identifies printer shafts and turned components for automotive and hard-disk applications.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "centerless grinding",
+          "thread knurling",
+          "tapping",
+          "milling"
+        ],
+        "materials": [],
+        "note": "The Thailand equipment list includes centreless grinding, thread knurling, tapping and milling.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-25",
+    "name": "Noppakorn Engineering",
+    "province": "Chonburi",
+    "sector": "Turned parts",
+    "source_type": "Supplier website",
+    "source_url": "https://www.noppakorn-eng.com/",
+    "claims": [
+      {
+        "processes": [
+          "CNC turning",
+          "conventional turning"
+        ],
+        "materials": [
+          "steel",
+          "stainless steel",
+          "aluminium",
+          "copper",
+          "brass"
+        ],
+        "note": "The Ban Bueng workshop lists CNC and manual turning to drawings for industrial machinery spares and automotive components. It names steel, stainless, aluminium, copper and brass.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-26",
+    "name": "Ohta Precision (Thailand) Co., Ltd.",
+    "province": "Phra Nakhon Si Ayutthaya",
+    "sector": "Precision gears",
+    "source_type": "Supplier website",
+    "source_url": "https://web.ohtaprecision.co.th/",
+    "claims": [
+      {
+        "processes": [
+          "gear hobbing",
+          "gear cutting",
+          "spur gear manufacturing",
+          "helical gear manufacturing"
+        ],
+        "materials": [],
+        "note": "The gear product page lists precision hobbing and a module range of 0.25 to 2.0 for its small gears. Confirm tooth count, pressure angle, material, face width and inspection for this part.",
+        "limits": {
+          "min_gear_module_mm": 0.25,
+          "max_gear_module_mm": 2
+        }
+      },
+      {
+        "processes": [
+          "CNC turning"
+        ],
+        "materials": [],
+        "note": "The turning product line names shafts and pins and lists multi-axis CNC lathes. Confirm the exact drawing tolerance and material for the proposed order.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-27",
+    "name": "Ohtsuki Seiko (Thailand) Co., Ltd.",
+    "province": "Chonburi",
+    "sector": "Precision gears",
+    "source_type": "Supplier website",
+    "source_url": "https://ohtsuki.co.th/about/",
+    "claims": [
+      {
+        "processes": [
+          "gear hobbing",
+          "gear cutting"
+        ],
+        "materials": [],
+        "note": "The Chonburi manufacturer identifies gear hobbing among its production methods. Ask for the module range, available hob and achievable gear accuracy.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "machining"
+        ],
+        "materials": [],
+        "note": "The same factory identifies precision-machined metal components among its products. The page gives no order-specific grade or machining envelope.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-28",
+    "name": "Mana Machinery Limited Partnership",
+    "province": "Bangkok",
+    "sector": "Gears and racks",
+    "source_type": "Supplier website",
+    "source_url": "https://www.mana-machinery.com/",
+    "claims": [
+      {
+        "processes": [
+          "gear cutting",
+          "spur gear manufacturing",
+          "rack cutting"
+        ],
+        "materials": [],
+        "note": "The Thai workshop offers made-to-order gears using dedicated gear-cutting machines, and lists spur gears, bevel gears, racks and worms. Ask about the required module, bore and material.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-29",
+    "name": "PKC Gear (Thailand) Co., Ltd.",
+    "province": "Samut Sakhon",
+    "sector": "Gears and racks",
+    "source_type": "Supplier website",
+    "source_url": "https://www.pkcgearthailand.com/?lang=en",
+    "claims": [
+      {
+        "processes": [
+          "gear cutting",
+          "rack cutting",
+          "helical gear manufacturing",
+          "ring gear manufacturing"
+        ],
+        "materials": [],
+        "note": "The gear-cutting workshop lists racks, helical gears, ring gears, spiral bevel gears, worms and internal splines. Confirm tooling, length or diameter, and tolerance against the drawing.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-30",
+    "name": "S. Sahagear Engineering Co., Ltd.",
+    "province": "Bangkok",
+    "sector": "Custom gears and machining",
+    "source_type": "Supplier website",
+    "source_url": "https://www.sahagear.com/",
+    "claims": [
+      {
+        "processes": [
+          "gear cutting",
+          "spur gear manufacturing",
+          "helical gear manufacturing",
+          "rack cutting"
+        ],
+        "materials": [],
+        "note": "The Bangkok workshop describes custom spur, helical, bevel, worm and rack gears produced to drawings. Ask which material and heat treatment it can quote for the required tooth form.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "CNC turning",
+          "machining",
+          "boring",
+          "honing"
+        ],
+        "materials": [],
+        "note": "The workshop separately lists a CNC lathe, milling, boring and honing. Confirm shop-specific limits, inspection and the proposed operation sequence.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-31",
+    "name": "Thai Gearing Engineering Limited Partnership",
+    "province": "Bangkok",
+    "sector": "Transmission gears",
+    "source_type": "Supplier website",
+    "source_url": "https://www.thaigearing.com/technology",
+    "location_source_url": "https://www.thaigearing.com/",
+    "claims": [
+      {
+        "processes": [
+          "gear cutting",
+          "CNC turning"
+        ],
+        "materials": [],
+        "note": "The company describes CNC-controlled gear cutting and lathe work for vehicle transmission components. Confirm part type, module, batch size and whether the workshop accepts this application.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-32",
+    "name": "Benda (Thailand) Co., Ltd.",
+    "province": "Rayong",
+    "sector": "Automotive ring gears",
+    "source_type": "Supplier website",
+    "source_url": "https://www.benda.co.jp/en/company/world/",
+    "claims": [
+      {
+        "processes": [
+          "ring gear manufacturing"
+        ],
+        "materials": [],
+        "note": "The parent company lists ring blanks, ring gears, drive plates, inertia rings and axle rings at its Rayong location. Ask whether it accepts custom orders and which gear geometry it handles.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-33",
+    "name": "Somporn Mould and Part Limited Partnership",
+    "province": "Samut Prakan",
+    "sector": "Moulds and machined tooling",
+    "source_type": "Supplier website",
+    "source_url": "https://www.sompornmould.com/en/services/cnc-milling",
+    "claims": [
+      {
+        "processes": [
+          "CNC milling"
+        ],
+        "materials": [
+          "tool steel",
+          "aluminium",
+          "stainless steel",
+          "engineering plastics"
+        ],
+        "note": "The CNC milling service covers one-off and small-batch parts. The supplier reviews pockets, thin walls and other drawing features before quoting.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "deburring",
+          "dimensional inspection"
+        ],
+        "materials": [],
+        "note": "The supplier describes measuring and deburring the milled part before delivery.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-34",
+    "name": "3D Precision Technology Co., Ltd.",
+    "province": "Pathum Thani",
+    "sector": "Precision machining and tooling",
+    "source_type": "Supplier website",
+    "source_url": "https://3dprecisiontechnology.com/services-3dprecision/",
+    "claims": [
+      {
+        "processes": [
+          "CNC milling",
+          "CNC turning"
+        ],
+        "materials": [
+          "aluminium",
+          "stainless steel",
+          "tool steel",
+          "titanium"
+        ],
+        "note": "The supplier lists these materials for its CNC machining service and supports prototypes, short runs and repeat production.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "jig and fixture manufacture"
+        ],
+        "materials": [],
+        "note": "Its tooling service includes assembly jigs, inspection gauges and mould inserts.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-35",
+    "name": "Alusite Precision Co., Ltd.",
+    "province": "Chachoengsao",
+    "sector": "Aluminium fabrication and machining",
+    "source_type": "Supplier website",
+    "source_url": "https://www.alusite.net/capabilities",
+    "claims": [
+      {
+        "processes": [
+          "CNC milling",
+          "CNC turning",
+          "boring",
+          "drilling",
+          "tapping"
+        ],
+        "materials": [
+          "aluminium"
+        ],
+        "note": "The aluminium machining service lists profiling and pocketing alongside boring, milling, turning, drilling and tapping.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "bending",
+          "stamping",
+          "punching"
+        ],
+        "materials": [
+          "aluminium"
+        ],
+        "note": "The supplier lists bending, stamping and punching under aluminium forming. The page gives no bending capacity for a specific profile.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-36",
+    "name": "Mechill Engineering Co., Ltd.",
+    "province": "Phra Nakhon Si Ayutthaya",
+    "sector": "Multi-axis precision machining",
+    "source_type": "Supplier website",
+    "source_url": "https://mechill.com/equipment.html",
+    "location_source_url": "https://mechill.com/",
+    "claims": [
+      {
+        "processes": [
+          "CNC milling"
+        ],
+        "materials": [],
+        "note": "The equipment list includes three-axis and five-axis machines. A five-axis centre lists travel of 600 × 550 × 450 mm. The supplier must confirm stock and fixture clearance for the part.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "CNC turning",
+          "dimensional inspection"
+        ],
+        "materials": [],
+        "note": "The shop lists a CNC mill-turn machine and coordinate measuring equipment.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "CMM inspection"
+        ],
+        "materials": [],
+        "note": "The supplier lists coordinate measuring equipment. Ask which inspection method and setup it would use for the specified feature.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-37",
+    "name": "Accu Tool Group Co., Ltd.",
+    "province": "Samut Prakan",
+    "sector": "Custom jigs and fixtures",
+    "source_type": "Supplier website",
+    "source_url": "https://accutoolgroup.co.th/product/jig-fixture/",
+    "claims": [
+      {
+        "processes": [
+          "jig and fixture manufacture"
+        ],
+        "materials": [],
+        "note": "The shop designs and makes fixtures for machining, welding, assembly and inspection, as well as positioning, clamping and drilling jigs.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "CNC machining",
+          "CNC turning",
+          "wire EDM",
+          "surface grinding"
+        ],
+        "materials": [],
+        "note": "The jig and fixture page lists a vertical machining centre, CNC turning and wire EDM alongside its grinding equipment.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "CMM inspection"
+        ],
+        "materials": [],
+        "note": "The supplier lists coordinate measuring equipment. Ask which inspection method and setup it would use for the specified feature.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-38",
+    "name": "MPT Solution Co., Ltd.",
+    "province": "Pathum Thani",
+    "sector": "Precision tooling and fixtures",
+    "source_type": "Supplier website",
+    "source_url": "https://www.mptsolution.co.th/",
+    "claims": [
+      {
+        "processes": [
+          "CNC milling"
+        ],
+        "materials": [],
+        "note": "The supplier lists YCM E5 CNC milling equipment and machining for complex tooling cavities.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "jig and fixture manufacture",
+          "tooling assembly"
+        ],
+        "materials": [],
+        "note": "The supplier offers jigs, fixtures and precision tooling assembly.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-39",
+    "name": "MDS Technology",
+    "province": "Chonburi",
+    "sector": "Custom precision parts and fixtures",
+    "source_type": "Supplier website",
+    "source_url": "https://www.mds.co.th/",
+    "claims": [
+      {
+        "processes": [
+          "CNC machining",
+          "CNC turning",
+          "EDM"
+        ],
+        "materials": [],
+        "note": "The shop offers custom precision parts from customer drawings and lists CNC machining centres, CNC turning centres and EDM.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "jig and fixture manufacture",
+          "dimensional inspection"
+        ],
+        "materials": [],
+        "note": "The shop lists made-to-drawing fixtures and a coordinate measuring machine.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "CMM inspection"
+        ],
+        "materials": [],
+        "note": "The supplier lists coordinate measuring equipment. Ask which inspection method and setup it would use for the specified feature.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-40",
+    "name": "Bangkok Seimitsu Machining Technology Co., Ltd.",
+    "province": "Pathum Thani",
+    "sector": "Precision machining and inspection tooling",
+    "source_type": "Supplier website",
+    "source_url": "https://www.bangkokseimitsu.com/machines___equipments-content.aspx",
+    "claims": [
+      {
+        "processes": [
+          "CNC machining",
+          "CNC turning",
+          "wire EDM"
+        ],
+        "materials": [],
+        "note": "The equipment list includes a Mikron five-axis machining centre, CNC lathes and wire EDM.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "surface grinding",
+          "cylindrical grinding",
+          "dimensional inspection"
+        ],
+        "materials": [],
+        "note": "The supplier lists both surface and cylindrical grinding machines and coordinate measuring equipment.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "CMM inspection"
+        ],
+        "materials": [],
+        "note": "The supplier lists coordinate measuring equipment. Ask which inspection method and setup it would use for the specified feature.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-41",
+    "name": "Sahaporntool",
+    "province": "Samut Prakan",
+    "sector": "Made-to-drawing parts and tooling",
+    "source_type": "Supplier website",
+    "source_url": "https://www.sahaporntool.com/",
+    "location_source_url": "https://www.sahaporntool.com/contact-us-en/",
+    "claims": [
+      {
+        "processes": [
+          "CNC milling",
+          "CNC turning",
+          "wire EDM"
+        ],
+        "materials": [],
+        "note": "The supplier offers machining to customer drawings and lists milling, turning and wire-cut EDM.",
+        "limits": {}
+      },
+      {
+        "processes": [
+          "jig and fixture manufacture",
+          "surface grinding",
+          "cylindrical grinding"
+        ],
+        "materials": [],
+        "note": "The shop makes jigs and fixtures and offers surface and cylindrical grinding.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-42",
+    "name": "Thai Ductile Industry",
+    "province": "Nakhon Pathom",
+    "sector": "Iron foundry",
+    "source_type": "Supplier website",
+    "source_url": "https://www.thaiductile.com/index.html",
+    "claims": [
+      {
+        "processes": [
+          "sand casting"
+        ],
+        "materials": [
+          "grey cast iron",
+          "ductile cast iron"
+        ],
+        "note": "The Nakhon Pathom foundry lists green-sand, no-bake and shell-sand processes. Its products include bearing stands and pulleys. Machining is performed by long-term partners.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-43",
+    "name": "Sahavit Foundry",
+    "province": "Chonburi",
+    "sector": "Ferrous sand casting",
+    "source_type": "Supplier website",
+    "source_url": "https://www.sahavitfoundry.com/en/our-capability",
+    "location_source_url": "https://www.sahavitfoundry.com/en/about-us",
+    "claims": [
+      {
+        "processes": [
+          "sand casting"
+        ],
+        "materials": [
+          "carbon steel",
+          "stainless steel",
+          "grey cast iron",
+          "ductile cast iron",
+          "manganese steel"
+        ],
+        "note": "The foundry uses no-bake moulds and lists several steel and cast-iron families. The exact alloy, machining allowance and finished tolerances require review.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-44",
+    "name": "Siam Casting Products",
+    "province": "Samut Sakhon",
+    "sector": "Aluminium die casting",
+    "source_type": "Supplier website",
+    "source_url": "https://www.siamcasting.co.th/aluminium-die-casting/",
+    "location_source_url": "https://www.siamcasting.co.th/",
+    "claims": [
+      {
+        "processes": [
+          "high-pressure die casting"
+        ],
+        "materials": [
+          "aluminium",
+          "ADC 6",
+          "ADC 10",
+          "ADC 12"
+        ],
+        "note": "Cold-chamber casting is offered for these aluminium alloys. The manufacturer lists trimming, drilling, tapping and coordinate measurement as post-casting services.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-45",
+    "name": "U.M.C. Die Casting",
+    "province": "Samut Sakhon",
+    "sector": "Non-ferrous casting",
+    "source_type": "Supplier website",
+    "source_url": "https://www.umc-die-casting.com/en/Index",
+    "claims": [
+      {
+        "processes": [
+          "high-pressure die casting",
+          "gravity casting"
+        ],
+        "materials": [
+          "aluminium",
+          "zinc"
+        ],
+        "note": "The OEM offers die and gravity casting plus tooling and assembly at Samut Sakhon Industrial Estate. Ask which process and alloy suit the part and lot.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-46",
+    "name": "Union Plastic",
+    "province": "Chachoengsao",
+    "sector": "Thermoplastic injection moulding",
+    "source_type": "Supplier website",
+    "source_url": "https://www.unionplastic.co.th/en/",
+    "location_source_url": "https://www.unionplastic.co.th/uploads/YCgDd20241119153856.pdf",
+    "claims": [
+      {
+        "processes": [
+          "injection moulding"
+        ],
+        "materials": [
+          "thermoplastic"
+        ],
+        "note": "The company makes thermoplastic components and customer-specific injection tools. Its Bang Pakong plant is identified for injection-moulded and painted thermoplastic parts.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-47",
+    "name": "Pontex (Thailand)",
+    "province": "Chachoengsao",
+    "sector": "Plastic injection moulding",
+    "source_type": "Supplier website",
+    "source_url": "https://pontexthailand.com/home/profile/profile_apk/",
+    "location_source_url": "https://pontexthailand.com/home/profile/",
+    "claims": [
+      {
+        "processes": [
+          "injection moulding"
+        ],
+        "materials": [
+          "PE",
+          "PP",
+          "PVC",
+          "PS",
+          "ABS",
+          "nylon",
+          "TPU",
+          "TPR"
+        ],
+        "note": "Pontex lists these resin families for injection and can process customer-supplied material. Confirm the grade, tooling and batch size for the order.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-48",
+    "name": "Thai Fuji Plastics",
+    "province": "Chonburi",
+    "sector": "Thermoplastic injection moulding",
+    "source_type": "Supplier website",
+    "source_url": "https://www.thaifujiplastics.com/en/manufacturing/",
+    "location_source_url": "https://www.thaifujiplastics.com/en/about-us-2/",
+    "claims": [
+      {
+        "processes": [
+          "injection moulding"
+        ],
+        "materials": [
+          "thermoplastic"
+        ],
+        "note": "The Si Racha producer lists double-shot and film-insert moulding. Its tooling workflow uses in-house resources and external specialists. Confirm tooling responsibility and resin grade.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-49",
+    "name": "JSV Spring",
+    "province": "Samut Prakan",
+    "sector": "Custom springs and wire forms",
+    "source_type": "Supplier website",
+    "source_url": "https://www.spring.co.th/en/",
+    "claims": [
+      {
+        "processes": [
+          "spring manufacturing",
+          "wire forming"
+        ],
+        "materials": [],
+        "note": "JSV makes springs to customer specifications or samples and lists compression, extension, torsion and strip springs. Confirm wire grade, load and deflection for the buyer's design.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  },
+  {
+    "supplier_id": "TH-50",
+    "name": "S.D.P.",
+    "province": "Pathum Thani",
+    "sector": "Custom rubber components",
+    "source_type": "Supplier website",
+    "source_url": "https://sdp.co.th/en/about/",
+    "claims": [
+      {
+        "processes": [
+          "rubber moulding"
+        ],
+        "materials": [
+          "natural rubber",
+          "synthetic rubber",
+          "silicone"
+        ],
+        "note": "The company manufactures seals, dampers and custom-moulded components from drawings. It lists group factories in Pathum Thani and Samut Sakhon. Confirm site, compound and hardness.",
+        "limits": {}
+      }
+    ],
+    "evidence_status": "public_supplier_claim",
+    "reviewed_on": "2026-11-28",
+    "current_availability": null,
+    "quoted_price": null,
+    "confirmed_for_buyer_job": false
+  }
+]

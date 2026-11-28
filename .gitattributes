@@ -1,0 +1,3 @@
+# The standalone demo verifies original uploads byte-for-byte.
+outputs/thai-sourcing/buyer-upload/* -text
+outputs/thai-sourcing/dmf2-upload/* -text

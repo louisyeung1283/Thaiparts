@@ -1,0 +1,14 @@
+{
+  "name": "thaiparts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drawing-led Thai manufacturer sourcing workspace",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

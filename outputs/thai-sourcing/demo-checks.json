@@ -1,0 +1,124 @@
+{
+  "notice": "All demand and quote examples are fictional. They are test data, not live orders. Supplier references below point to real public claims in suppliers.json.",
+  "buyer_inputs": {
+    "order_id": "DEMO-01",
+    "assemblies": 50,
+    "delivery_city": "Bangkok",
+    "target_delivery": "2027-02-01",
+    "parts": [
+      {
+        "id": "K-101",
+        "revision": "A",
+        "name": "Fascia rail",
+        "per_assembly": 1,
+        "total_units": 50,
+        "material": "SUS304 stainless steel",
+        "sheet_thickness_mm": 2,
+        "processes": [
+          "sheet cutting",
+          "bending"
+        ],
+        "quantity_of_bends": 2,
+        "bend_length_mm": 2800,
+        "outer_cross_section_mm": [
+          100,
+          30
+        ],
+        "finish": "deburr",
+        "tolerance_mm": 1
+      },
+      {
+        "id": "K-102",
+        "revision": "A",
+        "name": "Label cover",
+        "per_assembly": 2,
+        "total_units": 100,
+        "material": "clear acrylic",
+        "sheet_thickness_mm": 4,
+        "processes": [
+          "laser cutting"
+        ],
+        "length_mm": 200,
+        "width_mm": 80,
+        "finish": "deburr",
+        "tolerance_mm": 0.5
+      }
+    ]
+  },
+  "checks": [
+    {
+      "input": "K-101, 2 mm SUS304, 2 bends each 2,800 mm",
+      "supplier_ids": [
+        "TH-01"
+      ],
+      "expected": "Published bending length and stainless-family thickness limits both cover this input. Ask about SUS304, tooling, tolerance, deburring, batch and date. No automatic award."
+    },
+    {
+      "input": "K-101 variant: increase both bend lengths to 3,200 mm; everything else unchanged",
+      "supplier_ids": [
+        "TH-01",
+        "TH-02"
+      ],
+      "expected": "At Eak Siam this exceeds the published 3,000 mm in-house bend length. Jinpao's 4,300 mm length covers the variant; SUS304 at 2 mm and job details remain unconfirmed."
+    },
+    {
+      "input": "K-101, 3,200 mm bend sent to a shop with a 6,000 mm laser table",
+      "supplier_ids": [
+        "TH-08"
+      ],
+      "expected": "Bending is listed. Bend length stays unknown because 6,000 mm applies to cutting. Ask the shop."
+    },
+    {
+      "input": "K-102, 4 mm clear acrylic",
+      "supplier_ids": [
+        "TH-12",
+        "TH-13"
+      ],
+      "expected": "Guenter's published acrylic laser range covers 4 mm. Cityart lists acrylic laser work; ask about 4 mm. Confirm clear stock, edge finish and lot with both."
+    },
+    {
+      "input": "Compare a metal casting profile and a sparse bending profile for K-101",
+      "supplier_ids": [
+        "TH-15",
+        "TH-04"
+      ],
+      "expected": "The casting profile supplies no bending evidence. P&S lists bending and stainless as a material family, but no job-specific length or grade is recorded. Ask P&S rather than treating blank as failure."
+    },
+    {
+      "input": "Can any candidate deliver on 1 February at a known price?",
+      "supplier_ids": [],
+      "expected": "Price and available slots remain unknown for every real supplier until a dated quote or reply."
+    },
+    {
+      "input": "50 sets with one rail and two covers per set",
+      "supplier_ids": [],
+      "expected": "Quote 50 rails and 100 covers. Separate suppliers can cover the two lines. One source needs evidence for both."
+    }
+  ],
+  "example_enquiry": {
+    "en": "Can you bend 2 mm SUS304 sheet along two 2,800 mm bend lines, with outer dimensions of 100 × 30 mm in cross-section? We need 50 pieces, deburred, with a dimensional tolerance of ±1 mm. Could you deliver to Bangkok by 1 February 2027? Please quote the unit price and any setup charge separately.",
+    "th": "รบกวนสอบถามว่าสามารถพับแผ่นสแตนเลส SUS304 หนา 2 มม. จำนวน 2 แนว แนวละ 2,800 มม. ให้ได้หน้าตัดรูปตัวยูขนาดภายนอก 100 × 30 มม. ได้หรือไม่ ต้องการ 50 ชิ้น ลบคม และกำหนดค่าความคลาดเคลื่อนของขนาดไม่เกิน ±1 มม. สามารถส่งที่กรุงเทพฯ ภายในวันที่ 1 กุมภาพันธ์ 2027 ได้หรือไม่ กรุณาแจ้งราคาต่อชิ้นและค่าเตรียมงานแยกกัน"
+  },
+  "quote_test": {
+    "notice": "Fictional suppliers. Quote comparison covers the rail line only. Currency THB; all sample amounts before tax and freight.",
+    "part": "K-101",
+    "qty": 50,
+    "quotes": [
+      {
+        "supplier": "Demo workshop A",
+        "unit_price_thb": 700,
+        "setup_thb": 2500,
+        "freight_thb": null,
+        "tax_thb": null
+      },
+      {
+        "supplier": "Demo workshop B",
+        "unit_price_thb": 740,
+        "setup_thb": 0,
+        "freight_thb": null,
+        "tax_thb": null
+      }
+    ],
+    "expected": "Comparable pre-freight, pre-tax totals: A = 37,500 THB; B = 37,000 THB. Delivered totals are unknown."
+  }
+}

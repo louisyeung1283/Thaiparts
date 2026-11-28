@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Supplier conversation · thaiparts</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/conversations.css">
+  <script type="module">
+    import { mountSupplierPortal } from './conversations.js';
+    mountSupplierPortal(document.getElementById('supplier'));
+    window.addEventListener('hashchange',()=>location.reload());
+  </script>
+</head>
+<body>
+  <header class="topbar workspace-header">
+    <div class="topbar-content">
+      <span class="brand"><img src="/mark.svg" width="27" height="27" alt="">thaiparts</span>
+      <span class="nav-label">Private supplier link</span>
+    </div>
+  </header>
+  <main id="supplier"></main>
+</body>
+</html>
