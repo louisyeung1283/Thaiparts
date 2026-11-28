@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {matchLabel, nearestContainerPort} from '../public/shortlist-summary.js';
+import {matchLabel} from '../public/shortlist-summary.js';
 import {readMatchResponse} from '../public/report-progress.js';
 
 test('fit labels distinguish a documented capability from a process-only lead', () => {
@@ -9,9 +9,6 @@ test('fit labels distinguish a documented capability from a process-only lead', 
   assert.equal(matchLabel({percent:75, supported:3}, 'candidate'), 'Great match');
   assert.equal(matchLabel({percent:100, supported:3}, 'enquiry'), 'Possible match');
   assert.equal(matchLabel({percent:90, outside:1}, 'candidate'), 'Possible match');
-  assert.equal(nearestContainerPort(null), null);
-  assert.equal(nearestContainerPort('Chonburi').name, 'Laem Chabang Port');
-  assert.equal(nearestContainerPort('Samut Prakan').name, 'Bangkok Port');
 });
 
 test('progress accepts split messages, preserves backend errors and supports the original JSON API', async () => {

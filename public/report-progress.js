@@ -4,18 +4,35 @@ function item(tag, text) {
   return node;
 }
 
-export function showReportProgress(root, {stage, files = [], parts = [], factories, mode, brief}) {
-  const section = document.createElement('section');
-  section.className = 'work-loading';
-  section.setAttribute('role', 'status');
-  section.setAttribute('aria-live', 'polite');
-  const eyebrow = item('p', mode === 'sample' ? 'Sample project · Built with Codex' : 'Live analysis · Built with Codex');
-  eyebrow.className = 'u-eyebrow';
-  const bar = document.createElement('progress');
-  bar.max = 5;
-  bar.value = stage;
-  bar.setAttribute('aria-label', 'Completed stages');
-  const list = document.createElement('ol');
+export function showReportProgress(root, {screen, stage, files = [], parts = [], factories, mode, brief}) {
+  let section = root.querySelector('.work-loading');
+  if (!section || section.dataset.screen !== screen) {
+    section = document.createElement('section');
+    section.className = 'work-loading';
+    section.dataset.screen = screen;
+    const eyebrow = item('p', mode === 'sample' ? 'Sample project · Built with Codex' : 'Live analysis · Built with Codex');
+    eyebrow.className = 'u-eyebrow';
+    const bar = document.createElement('div');
+    bar.className = 'loading-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.append(document.createElement('i'));
+    const list = document.createElement('ol');
+    for (let i = 0; i < 5; i++) {
+      const line = document.createElement('li');
+      const marker = item('span', '');
+      marker.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('div');
+      text.append(item('strong',''), item('small',''));
+      line.append(marker, text);
+      list.append(line);
+    }
+    section.setAttribute('role','status');
+    section.append(eyebrow, item('h1', screen === 'analysing' ? 'Preparing your report.' : 'Preparing your shortlist.'), bar, list);
+    root.replaceChildren(section);
+  }
+  const end = screen === 'analysing' ? 2 : 5;
+  section.querySelector('.loading-bar').style.setProperty('--progress', (100 * stage / end) + '%');
+  section.dataset.complete = String(stage >= end);
   const names = values => values.map(x => x.name).filter(Boolean).join(' · ');
   const fileCount = files.length;
   const fileLabel = fileCount ? (stage > 0 ? 'Read ' : 'Reading ') + fileCount + (fileCount === 1 ? ' file' : ' files')
@@ -28,19 +45,15 @@ export function showReportProgress(root, {stage, files = [], parts = [], factori
     ['Writing your shortlist', '']
   ];
   for (const [i, [label, detail]] of rows.entries()) {
-    const line = document.createElement('li');
-    line.dataset.state = i < stage ? 'done' : i === stage ? 'active' : 'pending';
-    if (i === stage) line.setAttribute('aria-current', 'step');
-    const marker = item('span', i < stage ? '✓' : i === stage ? '●' : '○');
-    marker.setAttribute('aria-hidden', 'true');
-    const text = document.createElement('div');
-    text.append(item('strong', label));
-    if (detail) text.append(item('small', detail));
-    line.append(marker, text);
-    list.append(line);
+    const line = section.querySelector('ol').children[i];
+    const active = i === stage && stage < end;
+    line.dataset.state = i < stage ? 'done' : active ? 'active' : 'pending';
+    if (active) line.setAttribute('aria-current', 'step');
+    else line.removeAttribute('aria-current');
+    line.firstElementChild.textContent = i < stage ? '✓' : '';
+    line.querySelector('strong').textContent = label;
+    line.querySelector('small').textContent = detail;
   }
-  section.append(eyebrow, item('h1', stage < 2 ? 'Preparing your report.' : 'Preparing your shortlist.'), bar, list);
-  root.replaceChildren(section);
 }
 
 export async function readMatchResponse(response, onStage) {

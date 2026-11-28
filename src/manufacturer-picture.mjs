@@ -24,6 +24,9 @@ export async function manufacturerPicture(req,res,{id,suppliers,json,readBody}) 
     let bytes;
     try {bytes=await readFile(picture);} catch(e) {
       if(e.code!=='ENOENT') throw e;
+      if (new URL(req.url,'http://localhost').searchParams.get('card') === '1') {
+        res.writeHead(204,{'Cache-Control':'no-store'});return res.end();
+      }
       res.writeHead(302,{Location:'/assets/manufacturer-avatar.svg','Cache-Control':'no-store'});return res.end();
     }
     res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-cache'});return res.end(bytes);

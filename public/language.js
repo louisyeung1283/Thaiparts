@@ -7,7 +7,6 @@ const thai = {
   "Checking Thai factories":"กำลังตรวจสอบโรงงานในไทย", "Ranking the best matches":"กำลังจัดอันดับโรงงานที่เหมาะสม",
   "Writing your shortlist":"กำลังจัดทำรายชื่อโรงงาน", "Published processes, materials and capabilities":"กระบวนการ วัสดุ และขีดความสามารถที่เผยแพร่",
   "Sample project · Built with Codex":"โครงการตัวอย่าง · พัฒนาด้วย Codex", "Live analysis · Built with Codex":"การวิเคราะห์สด · พัฒนาด้วย Codex",
-  "Straight-line estimate to the closer of Bangkok Port and Laem Chabang Port.":"ระยะทางตรงโดยประมาณไปยังท่าเรือกรุงเทพหรือท่าเรือแหลมฉบัง แล้วแต่ว่าแห่งใดใกล้กว่า",
 "Show detailed example profiles":"แสดงตัวอย่างข้อมูลโรงงานแบบละเอียด",
 "Example factory capability record":"ตัวอย่างข้อมูลความสามารถของโรงงาน",
 "Example profile fit":"คะแนนจากโปรไฟล์ตัวอย่าง",
@@ -417,8 +416,6 @@ function translated(text) {
     const [verb, unit] = {Reading:['กำลังอ่าน','ไฟล์'],Read:['อ่านแล้ว','ไฟล์'],Found:['พบ','ชิ้นส่วน'],Checking:['กำลังตรวจสอบ','โรงงานในไทย']}[progress[1]];
     return verb + ' ' + progress[2] + ' ' + unit;
   }
-  const port = /^≈ (\d+) km to (Bangkok Port|Laem Chabang Port) · from province capital$/.exec(s);
-  if (port) return 'ประมาณ ' + port[1] + ' กม. จากตัวเมืองจังหวัดถึง' + (port[2] === 'Bangkok Port' ? 'ท่าเรือกรุงเทพ' : 'ท่าเรือแหลมฉบัง');
   const exact=thai[s];
   if(typeof exact==='string') return text.replace(s,()=>exact);
   const core=s.replace(/^[←↗→]\s*|\s*[↗→↓]$/gu,'').trim();

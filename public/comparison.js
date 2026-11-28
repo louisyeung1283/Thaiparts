@@ -1,4 +1,5 @@
-import {matchLabel, nearestContainerPort} from './shortlist-summary.js';
+import {matchLabel} from './shortlist-summary.js';
+import {supplierPhotos} from './supplier-photos.js';
 import {technicalRelevance, demoMachiningFit} from './relevance.js';
 import {capabilitySummary} from './capabilities.js';
 import {focalRequirement, revisionLabel} from './report.js';
@@ -435,17 +436,21 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   const title = el("div", "pf-c-card-title");
   const name = el("h3", "", candidate.name);
   title.append(name, el("span", "pf-c-meta", candidate.province || "Location to confirm"));
-  const port = nearestContainerPort(candidate.province);
-  if (port) {
-    const distance = el("small", "pf-port-distance", "≈ " + port.km + " km to " + port.name + " · from province capital");
-    distance.title = "Straight-line estimate to the closer of Bangkok Port and Laem Chabang Port.";
-    title.append(distance);
+  const initials = candidate.name.split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase();
+  const picture = el("span", "pf-company-picture pf-workshop-picture", initials);
+  picture.setAttribute("aria-hidden","true");
+  const sources = [picturesEnabled && "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture?card=1", supplierPhotos[candidate.supplierId]].filter(Boolean);
+  if (sources.length) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.hidden = true;
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.onload = () => { image.hidden = false; };
+    image.onerror = () => { if (sources.length) image.src = sources.shift(); else image.remove(); };
+    picture.append(image);
+    image.src = sources.shift();
   }
-  const picture = el("img", "pf-company-picture");
-  picture.alt = ""; picture.width = picture.height = 48;
-  const fallback = "/assets/manufacturer-avatar.svg";
-  picture.addEventListener("error", () => { picture.src = fallback; }, {once:true});
-  picture.src = picturesEnabled ? "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture" : fallback;
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
     fileUrl, preview:excluded ? undefined : () => showPreview(root, part, evidenceCandidate, files, fileUrl, onContact, onRecipientPreview),

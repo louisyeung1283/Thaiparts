@@ -197,27 +197,32 @@ function loading(screen, stage, files, parts = [], mode = state.mode) {
     header();
     window.scrollTo({top:0,behavior:'instant'});
   }
-  showReportProgress(app, {stage, files, parts, factories:state.config.suppliers, mode, brief:state.brief});
+  showReportProgress(app, {screen, stage, files, parts, factories:state.config.suppliers, mode, brief:state.brief});
 }
-// Let buyers see the verified milestones when a bundled example finishes in one frame.
-function progressUpdates(draw, initial, token, sample) {
+// Pace quick responses so each completed milestone remains visible.
+function progressUpdates(draw, initial, token) {
+  const interval = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 460;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  let shownAt = performance.now(), queued = initial, paint = Promise.resolve();
   draw(initial);
-  let last = initial;
-  let paint = Promise.resolve();
-  const interval = sample && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 340 : 0;
-  return {
-    step(stage) {
-      if (stage <= last) return;
-      last = stage;
-      if (!interval) { if (state.pending === token) draw(stage); return; }
-      paint = paint.then(() => new Promise(resolve => setTimeout(resolve, interval)))
-        .then(() => { if (state.pending === token) draw(stage); });
-    },
-    async finish() {
-      await paint;
-      if (interval && state.pending === token) await new Promise(resolve => setTimeout(resolve, interval));
+  function step(stage) {
+    while (queued < stage) {
+      const next = ++queued;
+      paint = paint.then(async () => {
+        if (state.pending !== token) return;
+        const remaining = interval - (performance.now() - shownAt);
+        if (remaining > 0) await wait(remaining);
+        if (state.pending !== token) return;
+        draw(next);
+        shownAt = performance.now();
+      });
     }
-  };
+  }
+  return {step, async finish(stage) {
+    step(stage);
+    await paint;
+    if (interval && state.pending === token) await wait(220);
+  }};
 }
 function beginRequest() {
   state.pending = Symbol();
@@ -231,12 +236,12 @@ async function reviewReport(edited) {
   const token = beginRequest();
   try {
     saveDraft(edited);
-    const progress = progressUpdates(stage => loading('matching', stage, state.project.files, edited.parts, state.project.mode), 2, token, state.project.mode === 'sample');
+    const progress = progressUpdates(stage => loading('matching', stage, state.project.files, edited.parts, state.project.mode), 2, token);
     const {step} = progress;
     const response = await request('/match', {method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson'},
       onStage:step, body:JSON.stringify({projectId:state.project.projectId, version:state.project.version, report:edited})});
     const project = await readMatchResponse(response, step);
-    await progress.finish();
+    await progress.finish(5);
     if (state.pending !== token) return;
     setProject(project);
     compare();
@@ -257,11 +262,13 @@ async function analyseFiles(files, mode, brief = '') {
   if (brief.trim()) form.append('brief',brief);
   files.forEach(f => form.append('files',f,f.name));
   const token = state.pending;
-  const progress = progressUpdates(stage => loading('analysing', stage, files, [], mode), 0, token, mode === 'sample');
+  let parts = [];
+  const progress = progressUpdates(stage => loading('analysing', stage, files, parts, mode), 0, token);
   const {step} = progress;
   const response = await request('/analyse', {method:'POST',headers:{Accept:'application/x-ndjson'},onStage:step,body:form});
   const project = await readMatchResponse(response, step);
-  await progress.finish();
+  parts = project.report.parts;
+  await progress.finish(2);
   return project;
 }
 async function openSample(sampleId) {

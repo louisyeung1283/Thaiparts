@@ -103,12 +103,25 @@ html[lang=th] .pf-landing{font-family:Tahoma,'Leelawadee UI',Arial,sans-serif}
 
 .tp-attribution{padding:16px clamp(20px,4vw,80px);border-top:1px solid #d0ccc2;background:#f5f2ec;color:#5c5a51;text-align:center;font-size:12px}.tp-attribution strong{font-weight:600;color:#373730}
 
-.work-loading progress{display:block;width:min(100%,34rem);height:.35rem;border:0;border-radius:1rem;overflow:hidden;background:#dadbd4;margin:1.8rem 0;color:#806320}
-.work-loading progress::-webkit-progress-bar{background:#dadbd4}.work-loading progress::-webkit-progress-value{background:#806320}.work-loading progress::-moz-progress-bar{background:#806320}
 .work-loading ol{list-style:none;padding:0;margin:0;max-width:38rem}
 .work-loading li{display:grid;grid-template-columns:1.35rem minmax(0,1fr);gap:.6rem;padding:.55rem 0;align-items:baseline}
 .work-loading li strong,.work-loading li small{display:block}.work-loading li strong{font-size:1rem}.work-loading li small{margin-top:.18rem;color:#586158;overflow-wrap:anywhere}
-.work-loading [data-state="pending"]{color:#626760}.work-loading [data-state="done"]>span{color:#326349}.work-loading [data-state="active"]>span{color:#896424}
+
+.work-loading .loading-bar{position:relative;width:min(100%,34rem);height:5px;border-radius:4px}
+.work-loading .loading-bar i{position:absolute;inset:0 auto 0 0;width:var(--progress,0%);background:#9a791f;transition:width .38s ease}
+.work-loading .loading-bar::after{position:relative;height:100%}
+.work-loading[data-complete=true] .loading-bar::after{opacity:0}
+.work-loading li>span{display:grid;place-items:center;width:1.08rem;height:1.08rem;align-self:start;margin-top:.16rem;border:1px solid #b9bdb3;border-radius:4px;font:700 .85rem/1 var(--sans);transition:background .22s,border-color .22s}
+.work-loading [data-state=pending]{color:#626760}
+.work-loading [data-state=done]>span{background:#326349;color:white;border-color:#326349;animation:check-in .24s ease-out}
+.work-loading [data-state=active]>span{border:2px solid #a78122}
+.work-loading [data-state=active]>span::before{content:'';width:.36rem;height:.36rem;background:#a78122;border-radius:50%;animation:check-pulse .95s ease-in-out infinite alternate}
+.work-loading small:empty{display:none}
+@keyframes check-in{from{transform:scale(.82)}to{transform:scale(1)}}
+@keyframes check-pulse{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.work-loading *, .work-loading *::before,.work-loading *::after{animation:none!important;transition:none!important}}
+.pf-workshop-picture{position:relative;overflow:hidden;display:grid;place-items:center;background:#e4e8db;color:#42533d;font:650 .85rem/1 var(--sans)}
+.pf-workshop-picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 .cap-page{width:min(890px,92%);margin:55px auto 80px}.cap-page h1{font-size:clamp(36px,5vw,68px);line-height:1.03;letter-spacing:-.055em;margin:0 0 12px}.cap-page>p{max-width:68ch;color:#5c5d55}.cap-page h2{margin:30px 0 12px;letter-spacing:-.035em}.cap-editor fieldset{min-width:0;margin:18px 0;padding:16px 22px 20px;border:1px solid #cbc6b8;border-radius:8px;background:#fffdf7}.cap-editor legend{font-weight:700;padding:0 8px}.cap-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.cap-fields label{display:grid;gap:4px;font-size:13px;font-weight:600}.cap-fields input{width:100%;padding:9px 11px;background:white;border:1px solid #b7b4a9;border-radius:4px;color:#20201d;font-weight:400}.cap-actions{display:flex;gap:10px;flex-wrap:wrap}.cap-primary,.cap-secondary{padding:9px 16px;border-radius:5px;font-weight:650}.cap-primary{background:#24251f;color:#fffdf7;border:1px solid #24251f}.cap-secondary{background:transparent;border:1px solid #ada99c}.cap-remove{border:0;background:transparent;color:#615b50;text-decoration:underline;margin-top:12px;padding:3px 0;font-size:13px}.cap-editor [role=status]{font-size:14px}.cap-summary{margin:16px 0}.cap-summary h3{font-size:1rem}.cap-summary small{color:#68675c}.cap-summary details{border-bottom:1px solid #c9c5b8;padding:8px 0}.cap-summary summary{cursor:pointer;font-weight:600}.cap-summary dl{display:grid;grid-template-columns:minmax(82px,1fr) 1.8fr;gap:7px 12px;font-size:.87rem}.cap-summary dd{margin:0;overflow-wrap:anywhere}.cap-summary dt{color:#64665b}.cap-identity{display:flex;gap:20px;align-items:center}.cap-identity img{object-fit:contain;border-radius:8px}.cap-page .profile-photo-form input{margin:10px 0;display:block}.cap-page .profile-photo-form button{margin:4px 7px 2px 0}@media(max-width:620px){.cap-fields{grid-template-columns:1fr}.cap-page{margin-top:30px}.cap-editor fieldset{padding:12px 15px}.cap-fields input{font-size:16px}}
 
@@ -758,11 +771,12 @@ dialog.pf-report-drawer[open]{display:flex;flex-direction:column;width:min(860px
 .pf-profile-record{margin:.7rem 0 .2rem;padding-left:1.2rem;font-size:.91rem;line-height:1.5}.pf-profile-record li+li{margin-top:.35rem}
 .pf-demo-choice{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:.87rem;cursor:pointer}.pf-demo-choice input{accent-color:#8d6c1f}.pf-c-flag.assumed{color:#74561b}
 
-.pf-port-distance{display:block;color:#565e56;font-size:.78rem;line-height:1.4;margin-top:.18rem}
 .pf-score strong{font-size:.82rem;line-height:1.25;padding:.34rem .64rem;border-radius:1rem;color:#494b47;background:#e7e6df;text-align:center}
 .pf-score[data-match="great"] strong{background:#d6e9dd;color:#214f38}
 .pf-score[data-match="good"] strong{background:#e1e9df;color:#334f3b}
 @media(max-width:520px){.pf-score strong{font-size:.72rem;padding:.3rem .45rem}.pf-score{max-width:6.6rem}}
+
+.pf-company-picture.pf-workshop-picture{display:grid;place-items:center;background:#e4e8db}
 
 #buyer-assistant{padding:0;background:#fffdf8;color:#22231f;border:1px solid #aaa89c;border-radius:14px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 28px);box-shadow:0 20px 90px #1318124a}
 #buyer-assistant::backdrop{background:#15171665}
@@ -2286,18 +2300,35 @@ function item(tag, text) {
   return node;
 }
 
-function showReportProgress(root, {stage, files = [], parts = [], factories, mode, brief}) {
-  const section = document.createElement('section');
-  section.className = 'work-loading';
-  section.setAttribute('role', 'status');
-  section.setAttribute('aria-live', 'polite');
-  const eyebrow = item('p', mode === 'sample' ? 'Sample project · Built with Codex' : 'Live analysis · Built with Codex');
-  eyebrow.className = 'u-eyebrow';
-  const bar = document.createElement('progress');
-  bar.max = 5;
-  bar.value = stage;
-  bar.setAttribute('aria-label', 'Completed stages');
-  const list = document.createElement('ol');
+function showReportProgress(root, {screen, stage, files = [], parts = [], factories, mode, brief}) {
+  let section = root.querySelector('.work-loading');
+  if (!section || section.dataset.screen !== screen) {
+    section = document.createElement('section');
+    section.className = 'work-loading';
+    section.dataset.screen = screen;
+    const eyebrow = item('p', mode === 'sample' ? 'Sample project · Built with Codex' : 'Live analysis · Built with Codex');
+    eyebrow.className = 'u-eyebrow';
+    const bar = document.createElement('div');
+    bar.className = 'loading-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.append(document.createElement('i'));
+    const list = document.createElement('ol');
+    for (let i = 0; i < 5; i++) {
+      const line = document.createElement('li');
+      const marker = item('span', '');
+      marker.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('div');
+      text.append(item('strong',''), item('small',''));
+      line.append(marker, text);
+      list.append(line);
+    }
+    section.setAttribute('role','status');
+    section.append(eyebrow, item('h1', screen === 'analysing' ? 'Preparing your report.' : 'Preparing your shortlist.'), bar, list);
+    root.replaceChildren(section);
+  }
+  const end = screen === 'analysing' ? 2 : 5;
+  section.querySelector('.loading-bar').style.setProperty('--progress', (100 * stage / end) + '%');
+  section.dataset.complete = String(stage >= end);
   const names = values => values.map(x => x.name).filter(Boolean).join(' · ');
   const fileCount = files.length;
   const fileLabel = fileCount ? (stage > 0 ? 'Read ' : 'Reading ') + fileCount + (fileCount === 1 ? ' file' : ' files')
@@ -2310,19 +2341,15 @@ function showReportProgress(root, {stage, files = [], parts = [], factories, mod
     ['Writing your shortlist', '']
   ];
   for (const [i, [label, detail]] of rows.entries()) {
-    const line = document.createElement('li');
-    line.dataset.state = i < stage ? 'done' : i === stage ? 'active' : 'pending';
-    if (i === stage) line.setAttribute('aria-current', 'step');
-    const marker = item('span', i < stage ? '✓' : i === stage ? '●' : '○');
-    marker.setAttribute('aria-hidden', 'true');
-    const text = document.createElement('div');
-    text.append(item('strong', label));
-    if (detail) text.append(item('small', detail));
-    line.append(marker, text);
-    list.append(line);
+    const line = section.querySelector('ol').children[i];
+    const active = i === stage && stage < end;
+    line.dataset.state = i < stage ? 'done' : active ? 'active' : 'pending';
+    if (active) line.setAttribute('aria-current', 'step');
+    else line.removeAttribute('aria-current');
+    line.firstElementChild.textContent = i < stage ? '✓' : '';
+    line.querySelector('strong').textContent = label;
+    line.querySelector('small').textContent = detail;
   }
-  section.append(eyebrow, item('h1', stage < 2 ? 'Preparing your report.' : 'Preparing your shortlist.'), bar, list);
-  root.replaceChildren(section);
 }
 
 async function readMatchResponse(response, onStage) {
@@ -2361,7 +2388,6 @@ const thai = {
   "Checking Thai factories":"กำลังตรวจสอบโรงงานในไทย", "Ranking the best matches":"กำลังจัดอันดับโรงงานที่เหมาะสม",
   "Writing your shortlist":"กำลังจัดทำรายชื่อโรงงาน", "Published processes, materials and capabilities":"กระบวนการ วัสดุ และขีดความสามารถที่เผยแพร่",
   "Sample project · Built with Codex":"โครงการตัวอย่าง · พัฒนาด้วย Codex", "Live analysis · Built with Codex":"การวิเคราะห์สด · พัฒนาด้วย Codex",
-  "Straight-line estimate to the closer of Bangkok Port and Laem Chabang Port.":"ระยะทางตรงโดยประมาณไปยังท่าเรือกรุงเทพหรือท่าเรือแหลมฉบัง แล้วแต่ว่าแห่งใดใกล้กว่า",
 "Show detailed example profiles":"แสดงตัวอย่างข้อมูลโรงงานแบบละเอียด",
 "Example factory capability record":"ตัวอย่างข้อมูลความสามารถของโรงงาน",
 "Example profile fit":"คะแนนจากโปรไฟล์ตัวอย่าง",
@@ -2771,8 +2797,6 @@ function translated(text) {
     const [verb, unit] = {Reading:['กำลังอ่าน','ไฟล์'],Read:['อ่านแล้ว','ไฟล์'],Found:['พบ','ชิ้นส่วน'],Checking:['กำลังตรวจสอบ','โรงงานในไทย']}[progress[1]];
     return verb + ' ' + progress[2] + ' ' + unit;
   }
-  const port = /^≈ (\d+) km to (Bangkok Port|Laem Chabang Port) · from province capital$/.exec(s);
-  if (port) return 'ประมาณ ' + port[1] + ' กม. จากตัวเมืองจังหวัดถึง' + (port[2] === 'Bangkok Port' ? 'ท่าเรือกรุงเทพ' : 'ท่าเรือแหลมฉบัง');
   const exact=thai[s];
   if(typeof exact==='string') return text.replace(s,()=>exact);
   const core=s.replace(/^[←↗→]\s*|\s*[↗→↓]$/gu,'').trim();
@@ -5199,38 +5223,29 @@ function mountReport(root, {report, files, mode, onApprove, onBack, onChange, fi
 return {revisionLabel,focalRequirement,mountReport};
 })();
 bundled["public/shortlist-summary.js"] = (() => {
-// Capitals, rounded from the UK PCGN Thailand Toponymic Factfile (2024).
-// The directory identifies provinces, so these are deliberately regional estimates.
-const capitals = {
-  Bangkok: [13.75, 100.52], 'Samut Prakan': [13.58, 100.58], Chonburi: [13.36, 100.98],
-  'Samut Sakhon': [13.55, 100.27], 'Nakhon Pathom': [13.82, 100.05],
-  'Phra Nakhon Si Ayutthaya': [14.35, 100.57], Rayong: [12.67, 101.27],
-  'Pathum Thani': [14.05, 100.48], Chachoengsao: [13.68, 101.07]
-};
-// Bangkok (Khlong Toei), and Laem Chabang (NGA Sailing Directions, Pub. 161).
-const containerPorts = [['Bangkok Port',13.70,100.58], ['Laem Chabang Port',13.0833,100.8833]];
-
-function nearestContainerPort(province) {
-  if (!Object.hasOwn(capitals, province)) return null;
-  const [lat, lon] = capitals[province];
-  const rad = Math.PI / 180;
-  const options = containerPorts.map(([name, y, x]) => {
-    const a = Math.sin((y-lat)*rad/2)**2 + Math.cos(lat*rad)*Math.cos(y*rad)*Math.sin((x-lon)*rad/2)**2;
-    return {name, km:12742*Math.asin(Math.sqrt(a))};
-  }).sort((a,b) => a.km-b.km);
-  return {name:options[0].name, km:5*Math.round(options[0].km/5)};
-}
-
 function matchLabel(score, classification) {
   if (classification !== 'candidate' || score.outside || score.percent == null) return 'Possible match';
   if (score.percent >= 75) return 'Great match';
   return (score.supported >= 2 || score.percent >= 40) ? 'Good match' : 'Possible match';
 }
 
-return {nearestContainerPort,matchLabel};
+return {matchLabel};
+})();
+bundled["public/supplier-photos.js"] = (() => {
+// Images published on each workshop's own site. Card initials remain available offline.
+const supplierPhotos = {
+  'TH-33': 'https://framerusercontent.com/images/sQICxftAVLADZudqdrPLZnRxfU.jpg?height=289&width=960',
+  'TH-35': 'https://image.makewebeasy.net/makeweb/0/GoJNBaOtT/Home/1_06.jpg?v=202012190947',
+  'TH-34': 'https://3dprecisiontechnology.com/wp-content/uploads/2026/01/automation-3.jpg',
+  'TH-19': 'https://ntdesignengineeringth.com/' + 'assets/img/workshop-milling.jpg',
+  'TH-36': 'https://mechill.com/' + 'assets/img/machining_line.jpg'
+};
+
+return {supplierPhotos};
 })();
 bundled["public/comparison.js"] = (() => {
-const {matchLabel, nearestContainerPort} = bundled["public/shortlist-summary.js"];
+const {matchLabel} = bundled["public/shortlist-summary.js"];
+const {supplierPhotos} = bundled["public/supplier-photos.js"];
 const {technicalRelevance, demoMachiningFit} = bundled["public/relevance.js"];
 const {capabilitySummary} = bundled["public/capabilities.js"];
 const {focalRequirement, revisionLabel} = bundled["public/report.js"];
@@ -5667,17 +5682,21 @@ function candidateCard(root, part, candidate, files, fileUrl, focus, excluded, o
   const title = el("div", "pf-c-card-title");
   const name = el("h3", "", candidate.name);
   title.append(name, el("span", "pf-c-meta", candidate.province || "Location to confirm"));
-  const port = nearestContainerPort(candidate.province);
-  if (port) {
-    const distance = el("small", "pf-port-distance", "≈ " + port.km + " km to " + port.name + " · from province capital");
-    distance.title = "Straight-line estimate to the closer of Bangkok Port and Laem Chabang Port.";
-    title.append(distance);
+  const initials = candidate.name.split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase();
+  const picture = el("span", "pf-company-picture pf-workshop-picture", initials);
+  picture.setAttribute("aria-hidden","true");
+  const sources = [picturesEnabled && "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture?card=1", supplierPhotos[candidate.supplierId]].filter(Boolean);
+  if (sources.length) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.hidden = true;
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.onload = () => { image.hidden = false; };
+    image.onerror = () => { if (sources.length) image.src = sources.shift(); else image.remove(); };
+    picture.append(image);
+    image.src = sources.shift();
   }
-  const picture = el("img", "pf-company-picture");
-  picture.alt = ""; picture.width = picture.height = 48;
-  const fallback = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNlN2U4ZTEiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI0IiByPSI5IiBmaWxsPSIjOGQ5NThhIi8+PHBhdGggZD0iTTEzIDUyYzEtMTAgOC0xNiAxOS0xNnMxOCA2IDE5IDE2IiBmaWxsPSIjOGQ5NThhIi8+PC9zdmc+Cg==";
-  picture.addEventListener("error", () => { picture.src = fallback; }, {once:true});
-  picture.src = picturesEnabled ? "/api/manufacturers/" + encodeURIComponent(candidate.supplierId) + "/picture" : fallback;
   const active = (excluded && candidate.findings.find(f => f.status === "outside")) || candidate.findings.find(f => f.requirementId === focus?.id) || candidate.findings[0];
   const openReport = button("", "pf-c-view-report", () => showEvidence(root, part, candidate, active?.requirementId, {
     fileUrl, preview:excluded ? undefined : () => showPreview(root, part, evidenceCandidate, files, fileUrl, onContact, onRecipientPreview),
@@ -6019,27 +6038,32 @@ function loading(screen, stage, files, parts = [], mode = state.mode) {
     header();
     window.scrollTo({top:0,behavior:'instant'});
   }
-  showReportProgress(app, {stage, files, parts, factories:state.config.suppliers, mode, brief:state.brief});
+  showReportProgress(app, {screen, stage, files, parts, factories:state.config.suppliers, mode, brief:state.brief});
 }
-// Let buyers see the verified milestones when a bundled example finishes in one frame.
-function progressUpdates(draw, initial, token, sample) {
+// Pace quick responses so each completed milestone remains visible.
+function progressUpdates(draw, initial, token) {
+  const interval = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 460;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  let shownAt = performance.now(), queued = initial, paint = Promise.resolve();
   draw(initial);
-  let last = initial;
-  let paint = Promise.resolve();
-  const interval = sample && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 340 : 0;
-  return {
-    step(stage) {
-      if (stage <= last) return;
-      last = stage;
-      if (!interval) { if (state.pending === token) draw(stage); return; }
-      paint = paint.then(() => new Promise(resolve => setTimeout(resolve, interval)))
-        .then(() => { if (state.pending === token) draw(stage); });
-    },
-    async finish() {
-      await paint;
-      if (interval && state.pending === token) await new Promise(resolve => setTimeout(resolve, interval));
+  function step(stage) {
+    while (queued < stage) {
+      const next = ++queued;
+      paint = paint.then(async () => {
+        if (state.pending !== token) return;
+        const remaining = interval - (performance.now() - shownAt);
+        if (remaining > 0) await wait(remaining);
+        if (state.pending !== token) return;
+        draw(next);
+        shownAt = performance.now();
+      });
     }
-  };
+  }
+  return {step, async finish(stage) {
+    step(stage);
+    await paint;
+    if (interval && state.pending === token) await wait(220);
+  }};
 }
 function beginRequest() {
   state.pending = Symbol();
@@ -6053,12 +6077,12 @@ async function reviewReport(edited) {
   const token = beginRequest();
   try {
     saveDraft(edited);
-    const progress = progressUpdates(stage => loading('matching', stage, state.project.files, edited.parts, state.project.mode), 2, token, state.project.mode === 'sample');
+    const progress = progressUpdates(stage => loading('matching', stage, state.project.files, edited.parts, state.project.mode), 2, token);
     const {step} = progress;
     const response = await request('/match', {method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson'},
       onStage:step, body:JSON.stringify({projectId:state.project.projectId, version:state.project.version, report:edited})});
     const project = await readMatchResponse(response, step);
-    await progress.finish();
+    await progress.finish(5);
     if (state.pending !== token) return;
     setProject(project);
     compare();
@@ -6079,11 +6103,13 @@ async function analyseFiles(files, mode, brief = '') {
   if (brief.trim()) form.append('brief',brief);
   files.forEach(f => form.append('files',f,f.name));
   const token = state.pending;
-  const progress = progressUpdates(stage => loading('analysing', stage, files, [], mode), 0, token, mode === 'sample');
+  let parts = [];
+  const progress = progressUpdates(stage => loading('analysing', stage, files, parts, mode), 0, token);
   const {step} = progress;
   const response = await request('/analyse', {method:'POST',headers:{Accept:'application/x-ndjson'},onStage:step,body:form});
   const project = await readMatchResponse(response, step);
-  await progress.finish();
+  parts = project.report.parts;
+  await progress.finish(2);
   return project;
 }
 async function openSample(sampleId) {

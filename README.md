@@ -4,6 +4,8 @@ Thaiparts helps buyers find Thai manufacturers for custom parts. Upload a drawin
 
 Built for the TSIN × Codex hackathon at Imperial College London.
 
+[Codex build log and verification](CODEX_LOG.md)
+
 ## How it works
 
 1. **Read the drawings together.** The buyer uploads drawings, a bill of materials or a written brief. Thaiparts drafts a report for each part. Click a requirement to check the drawing page or BOM row it came from. Suggested processes and questions for the buyer sit alongside the requirements.
@@ -12,7 +14,7 @@ Built for the TSIN × Codex hackathon at Imperial College London.
 
 ## Try it in a minute
 
-[Watch the 81-second walkthrough with background music](demo/thaipartsdemo.mp4). It follows four drawings from upload through workshop comparison and a bilingual enquiry. The video includes English captions and ten chapters.
+[Watch the 81-second walkthrough with narration and background music](demo/thaipartsdemo.mp4). It follows four drawings from upload through workshop comparison and a bilingual enquiry. The video includes English captions and ten chapters.
 
 [Download the standalone website](https://github.com/louisyeung1283/Thaiparts/raw/refs/heads/main/outputs/thaiparts-demo.html) and open the saved HTML file in Chrome or Edge. The example runs offline without an API key. For live analysis and supplier conversations, [download the project](https://github.com/louisyeung1283/Thaiparts/archive/refs/heads/main.zip) and follow the local setup below.
 
