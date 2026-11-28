@@ -105,17 +105,10 @@
 @media(prefers-reduced-motion:reduce) { .pf-composer {transition:none} }
 
 .pf-hero{position:relative;isolation:isolate;overflow:hidden;background-color:#191917;background-image:radial-gradient(ellipse at 50% 50%,#24231f 10%,transparent 73%),linear-gradient(#b6ad8b0b 1px,transparent 1px),linear-gradient(90deg,#b6ad8b0b 1px,transparent 1px);background-size:auto,44px 44px,44px 44px}
-.pf-hero::before,.pf-hero::after{content:"";position:absolute;pointer-events:none;z-index:-1;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(8px 18px 14px #07070470)}
-.pf-hero::before{width:clamp(220px,26vw,480px);height:76%;left:-8%;top:0;background-image:url('/assets/flanged-housing.webp');transform:rotate(-22deg)}
-.pf-hero::after{width:clamp(160px,16vw,305px);height:88%;right:-2%;bottom:-15%;background-image:url('/assets/turned-coupling.webp');transform:rotate(34deg)}
 .pf-composer{background:#2b2a27}
 @media(min-width:1050px){.pf-hero-lead,.pf-composer,.pf-composer-meta{max-width:min(810px,68vw)}}
-@media(max-width:1049px){.pf-hero::before{left:-11%;width:26vw;top:-22%;height:64%}.pf-hero::after{right:-5%;width:18vw;bottom:-29%}}
-@media(max-width:600px){.pf-hero{padding-top:80px}.pf-hero::before{width:118px;height:105px;left:-33px;top:-11px}.pf-hero::after{width:84px;height:110px;right:-20px;bottom:auto;top:-8px}}
 
 .pf-hero{background-image:url('/assets/surface-grain.webp'),radial-gradient(ellipse at 50% 50%,#24231f 10%,transparent 73%),linear-gradient(#b6ad8b0c 1px,transparent 1px),linear-gradient(90deg,#b6ad8b0c 1px,transparent 1px);background-size:106px 106px,auto,44px 44px,44px 44px}
-.pf-hero::before{--approach:-28px;--angle:-22deg}
-.pf-hero::after{--approach:24px;--angle:34deg}
 .pf-how{background-image:url('/assets/surface-grain.webp');background-size:106px}
 .pf-steps .pf-figure{height:100px;width:100%;margin-bottom:20px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background-color:#ebe7db;background-image:radial-gradient(#948d7766 .65px,transparent .8px);background-size:9px 9px;border-radius:4px}
 .pf-figure .pf-sheet{position:relative;width:111px;height:67px;background:#fcf9ee;border:1px solid #756e5e;box-shadow:3px 4px 0 #ccc5b4;display:block}
@@ -135,33 +128,37 @@
 .pf-fig-enquiry .pf-sheet:before{content:"";position:absolute;top:27px;left:12px;right:14px;height:11px;background:repeating-linear-gradient(0deg,#baa986 0 1px,transparent 1px 5px)}
 .pf-fig-enquiry .pf-sheet:first-child{transform:translate(11px,-5px) rotate(-8deg)}.pf-fig-enquiry .pf-sheet:last-child{transform:translate(-11px,6px) rotate(5deg);background:#f9f0d3}
 @media(prefers-reduced-motion:no-preference){
-  .pf-hero::before,.pf-hero::after{animation:part-arrive 850ms cubic-bezier(.2,.75,.24,1) both}
   @supports (animation-timeline:view()) {
     .pf-steps .pf-figure>*{animation:figure-arrive linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
   }
   .pf-start svg{transition:transform .15s}.pf-start:enabled:hover svg{transform:translateX(3px)}
 }
-@keyframes part-arrive{from{opacity:0;transform:translateX(var(--approach)) rotate(calc(var(--angle) - 4deg))}to{opacity:1;transform:translateX(0) rotate(var(--angle))}}
 @keyframes figure-arrive{from{translate:0 6px;opacity:.55}to{translate:0 0;opacity:1}}
 
-/* A registered pair of views lets the moving section line reveal the solid part. */
-.pf-hero::before{content:none}
-.pf-part-study{position:absolute;pointer-events:none;z-index:-1;left:-3%;top:12%;width:clamp(180px,19vw,350px);aspect-ratio:1;transform:rotate(-14deg);background:linear-gradient(90deg,transparent 49.8%,#dec68233 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#dec68233 50%,transparent 50.2%)}
-.pf-filter-defs{position:absolute}
+
+/* Both studies use the same moving mask for the metal and its leading highlight. */
+.pf-filter-defs{position:absolute;pointer-events:none}
+.pf-part-study{position:absolute;pointer-events:none;z-index:-1;aspect-ratio:1}
+.pf-study-housing{left:-3%;top:12%;width:clamp(180px,19vw,350px);transform:rotate(-14deg);--study-phase:-2.5s}
+.pf-study-coupling{right:-1.5%;bottom:4%;width:clamp(150px,17vw,305px);transform:rotate(32deg);--study-phase:-8.5s}
 .pf-part-study img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.pf-part-outline{filter:url(#pf-drawing-edges)}
-.pf-part-scan{position:absolute;inset:5% auto 5% 0;width:1px;background:linear-gradient(transparent,#ffda80 22%,#ffda80 78%,transparent);opacity:0}
-.pf-motion-toggle{position:absolute;bottom:12px;right:var(--pf-gutter);display:none;place-items:center;width:34px;height:34px;background:#24231f;border:1px solid #625e50;border-radius:50%;color:#e4d9b9;cursor:pointer}
+.pf-part-outline{filter:url(#pf-drawing-edges);opacity:.94}
+.pf-part-glint{display:none}
+.pf-hero::after{content:"";position:absolute;bottom:0;left:0;right:0;height:5px;pointer-events:none;opacity:.48;background:repeating-linear-gradient(45deg,transparent 0 5px,#d1af64 5px 6px,transparent 6px 11px),repeating-linear-gradient(-45deg,transparent 0 5px,#d1af64 5px 6px,transparent 6px 11px);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.pf-motion-toggle{position:absolute;bottom:14px;right:var(--pf-gutter);display:none;place-items:center;width:34px;height:34px;background:#24231f;border:1px solid #625e50;border-radius:50%;color:#e4d9b9;cursor:pointer}
 .pf-motion-toggle:hover{border-color:var(--pf-yellow);color:var(--pf-yellow)}
 .pf-motion-toggle .pf-play,.pf-motion-toggle[data-paused="true"] .pf-pause{display:none}
 .pf-motion-toggle[data-paused="true"] .pf-play{display:block}
 @media(prefers-reduced-motion:no-preference){
   .pf-motion-toggle{display:grid}
-  .pf-part-solid{animation:pf-reveal-part 9s ease-in-out infinite}
-  .pf-part-scan{animation:pf-section-line 9s ease-in-out infinite}
-  .pf-hero[data-paused="true"] :is(.pf-part-solid,.pf-part-scan){animation-play-state:paused}
+  .pf-part-solid,.pf-part-glint{
+    mask-size:300% 100%;mask-repeat:no-repeat;
+    animation:pf-machine-reveal 12s cubic-bezier(.45,0,.3,1) var(--study-phase) infinite both;
+  }
+  .pf-part-solid{mask-image:linear-gradient(102deg,#000 43%,transparent 55%)}
+  .pf-part-glint{display:block;opacity:.42;filter:brightness(1.8) saturate(.75);mask-image:linear-gradient(102deg,transparent 46%,#000 49%,transparent 52%)}
+  .pf-hero[data-paused="true"] :is(.pf-part-solid,.pf-part-glint){animation-play-state:paused}
 }
-@keyframes pf-reveal-part{0%,100%{clip-path:inset(0 70% 0 0)}38%,60%{clip-path:inset(0 0 0 0)}80%{clip-path:inset(0 93% 0 0)}}
-@keyframes pf-section-line{0%,100%{left:30%;opacity:.8}38%,60%{left:100%;opacity:0}80%{left:7%;opacity:.65}}
-@media(max-width:1049px){.pf-part-study{width:19vw;min-width:128px;left:-5%;top:0}}
-@media(max-width:600px){.pf-hero{padding-top:94px;padding-bottom:60px}.pf-part-study{width:112px;min-width:0;left:2%;top:-10px}.pf-hero-lead h1{font-size:clamp(40px,8vw,48px)}}
+@keyframes pf-machine-reveal{0%,10%,100%{mask-position:100% 50%}48%,65%{mask-position:0% 50%}}
+@media(max-width:1049px){.pf-study-housing{width:19vw;min-width:128px;left:-5%;top:0}.pf-study-coupling{width:16vw;min-width:110px;bottom:3%;right:-3%}}
+@media(max-width:600px){.pf-hero{padding-top:94px;padding-bottom:60px}.pf-study-housing{width:112px;min-width:0;left:2%;top:-10px}.pf-study-coupling{width:86px;min-width:0;right:0;top:-4px;bottom:auto}.pf-hero-lead h1{font-size:clamp(40px,8vw,48px)}}

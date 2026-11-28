@@ -1,19 +1,24 @@
+function partStudy(variant, image) {
+  return `<div class="pf-part-study pf-study-${variant}" aria-hidden="true">
+    <img class="pf-part-outline" src="${image}" alt="" draggable="false">
+    <img class="pf-part-solid" src="${image}" alt="" draggable="false">
+    <img class="pf-part-glint" src="${image}" alt="" draggable="false">
+  </div>`;
+}
+
 export function mountLanding(root, {onUpload, onStart, onDraft, live = false, offline = false, files = [], brief = ''}) {
   root.innerHTML = `
     <div class="pf-landing">
       <section class="pf-hero" aria-labelledby="pf-hero-title">
-        <div class="pf-part-study" aria-hidden="true">
-          <svg class="pf-filter-defs" width="0" height="0" focusable="false">
+          <svg class="pf-filter-defs" aria-hidden="true" width="0" height="0" focusable="false">
             <defs><filter id="pf-drawing-edges" color-interpolation-filters="sRGB">
               <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/>
               <feColorMatrix type="matrix" values="0 0 0 0 .96  0 0 0 0 .84  0 0 0 0 .58  1.6 1.6 1.6 0 0"/>
               <feComposite in2="SourceAlpha" operator="in"/>
             </filter></defs>
           </svg>
-          <img class="pf-part-outline" src="/assets/flanged-housing.webp" alt="" draggable="false">
-          <img class="pf-part-solid" src="/assets/flanged-housing.webp" alt="" draggable="false">
-          <span class="pf-part-scan"></span>
-        </div>
+        ${partStudy('housing', '/assets/flanged-housing.webp')}
+        ${partStudy('coupling', '/assets/turned-coupling.webp')}
         <div class="pf-hero-lead">
           <h1 id="pf-hero-title">Find a Thai manufacturer for your part.</h1>
           <p class="pf-hero-intro">Upload your drawings, compare workshops and request a quote in Thai or English.</p>
