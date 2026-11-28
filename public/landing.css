@@ -103,3 +103,43 @@
 }
 @media(max-width:440px) {.pf-formats {display:none}}
 @media(prefers-reduced-motion:reduce) { .pf-composer {transition:none} }
+
+.pf-hero{position:relative;isolation:isolate;overflow:hidden;background-color:#191917;background-image:radial-gradient(ellipse at 50% 50%,#24231f 10%,transparent 73%),linear-gradient(#b6ad8b0b 1px,transparent 1px),linear-gradient(90deg,#b6ad8b0b 1px,transparent 1px);background-size:auto,44px 44px,44px 44px}
+.pf-hero::before,.pf-hero::after{content:"";position:absolute;pointer-events:none;z-index:-1;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(8px 18px 14px #07070470)}
+.pf-hero::before{width:clamp(220px,26vw,480px);height:76%;left:-8%;top:0;background-image:url('/assets/flanged-housing.webp');transform:rotate(-22deg)}
+.pf-hero::after{width:clamp(160px,16vw,305px);height:88%;right:-2%;bottom:-15%;background-image:url('/assets/turned-coupling.webp');transform:rotate(34deg)}
+.pf-composer{background:#2b2a27}
+@media(min-width:1050px){.pf-hero-lead,.pf-composer,.pf-composer-meta{max-width:min(810px,68vw)}}
+@media(max-width:1049px){.pf-hero::before{left:-11%;width:26vw;top:-22%;height:64%}.pf-hero::after{right:-5%;width:18vw;bottom:-29%}}
+@media(max-width:600px){.pf-hero{padding-top:80px}.pf-hero::before{width:118px;height:105px;left:-33px;top:-11px}.pf-hero::after{width:84px;height:110px;right:-20px;bottom:auto;top:-8px}}
+
+.pf-hero{background-image:url('/assets/surface-grain.webp'),radial-gradient(ellipse at 50% 50%,#24231f 10%,transparent 73%),linear-gradient(#b6ad8b0c 1px,transparent 1px),linear-gradient(90deg,#b6ad8b0c 1px,transparent 1px);background-size:106px 106px,auto,44px 44px,44px 44px}
+.pf-hero::before{--approach:-28px;--angle:-22deg}
+.pf-hero::after{--approach:24px;--angle:34deg}
+.pf-how{background-image:url('/assets/surface-grain.webp');background-size:106px}
+.pf-steps .pf-figure{height:100px;width:100%;margin-bottom:20px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background-color:#ebe7db;background-image:radial-gradient(#948d7766 .65px,transparent .8px);background-size:9px 9px;border-radius:4px}
+.pf-figure .pf-sheet{position:relative;width:111px;height:67px;background:#fcf9ee;border:1px solid #756e5e;box-shadow:3px 4px 0 #ccc5b4;display:block}
+.pf-figure .pf-sheet:after{content:"";position:absolute;inset:4px;border:1px solid #c3baa4}
+.pf-fig-report .pf-sheet{transform:rotate(-5deg)}
+.pf-part-face{display:block;position:absolute;left:13px;top:15px;border:1px solid #56574d;border-radius:50%;width:35px;height:35px;background:radial-gradient(circle,transparent 0 6px,#666758 6px 7px,transparent 7px 12px,#aba591 12px 13px,transparent 13px)}
+.pf-part-face:before,.pf-part-face:after{content:"";position:absolute;background:#9a906c;opacity:.8}
+.pf-part-face:before{width:45px;height:1px;left:-6px;top:16px}
+.pf-part-face:after{height:45px;width:1px;top:-6px;left:16px}
+.pf-ticks{position:absolute;right:14px;top:19px;width:28px;height:22px;background:repeating-linear-gradient(0deg,#ad9e77 0 1px,transparent 1px 7px)}
+.pf-fig-shortlist .pf-stack{display:grid;gap:3px;transform:rotate(-3deg)}
+.pf-stack i{display:block;position:relative;width:115px;height:16px;border:1px solid #a7a08c;background:#fcf9ef;box-shadow:2px 2px 0 #cec7b8}
+.pf-stack i:before{content:"";position:absolute;left:5px;top:3px;width:8px;height:8px;background:#b9b4a4;border-radius:2px}
+.pf-stack i:after{content:"";position:absolute;top:6px;left:18px;width:55%;border-top:2px solid #958e7c}
+.pf-stack i:first-child{border-color:#90743e;background:#faf0cf}.pf-stack i:first-child:before{background:#be9133}
+.pf-fig-enquiry .pf-sheet{width:82px;height:53px;padding:9px 11px;font:700 11px/1.1 Consolas,monospace;color:#58584d}
+.pf-fig-enquiry .pf-sheet:before{content:"";position:absolute;top:27px;left:12px;right:14px;height:11px;background:repeating-linear-gradient(0deg,#baa986 0 1px,transparent 1px 5px)}
+.pf-fig-enquiry .pf-sheet:first-child{transform:translate(11px,-5px) rotate(-8deg)}.pf-fig-enquiry .pf-sheet:last-child{transform:translate(-11px,6px) rotate(5deg);background:#f9f0d3}
+@media(prefers-reduced-motion:no-preference){
+  .pf-hero::before,.pf-hero::after{animation:part-arrive 850ms cubic-bezier(.2,.75,.24,1) both}
+  @supports (animation-timeline:view()) {
+    .pf-steps .pf-figure>*{animation:figure-arrive linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
+  }
+  .pf-start svg{transition:transform .15s}.pf-start:enabled:hover svg{transform:translateX(3px)}
+}
+@keyframes part-arrive{from{opacity:0;transform:translateX(var(--approach)) rotate(calc(var(--angle) - 4deg))}to{opacity:1;transform:translateX(0) rotate(var(--angle))}}
+@keyframes figure-arrive{from{translate:0 6px;opacity:.55}to{translate:0 0;opacity:1}}

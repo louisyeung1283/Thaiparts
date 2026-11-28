@@ -1,3 +1,4 @@
+import {capabilitySummary} from './capabilities.js';
 import {focalRequirement, revisionLabel} from './report.js';
 import {showDrawer} from './drawer.js';
 
@@ -161,6 +162,7 @@ function showEvidence(root, part, candidate, initial, {fileUrl, preview, ask} = 
   };
   select.addEventListener("change", draw);
   draw();
+  if(candidate.workshopProfile?.records.length)body.append(capabilitySummary(candidate.workshopProfile));
   body.append(overview, selectLabel, detail);
   if (preview || ask) {
     const actions = el("div", "pf-c-report-actions");

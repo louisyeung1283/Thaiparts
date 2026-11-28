@@ -32,9 +32,9 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, fi
       <section class="pf-how" id="how-it-works" aria-labelledby="pf-how-title">
         <h2 id="pf-how-title">How it works</h2>
         <div class="pf-steps">
-          <div><h3>Check the part report</h3><p>Check materials, dimensions and quantities against your drawings and parts list.</p></div>
-          <div><h3>Compare workshops</h3><p>Open a workshop to see what it can make and what you still need to ask.</p></div>
-          <div><h3>Request a quote</h3><p>Choose the drawings to send with your Thai and English enquiry. Compare prices and lead times when suppliers reply.</p></div>
+          <div><div class="pf-figure pf-fig-report" aria-hidden="true"><span class="pf-sheet"><i class="pf-part-face"></i><i class="pf-ticks"></i></span></div><h3>Check the part report</h3><p>Check materials, dimensions and quantities against your drawings and parts list.</p></div>
+          <div><div class="pf-figure pf-fig-shortlist" aria-hidden="true"><span class="pf-stack"><i></i><i></i><i></i></span></div><h3>Compare workshops</h3><p>Open a workshop to see what it can make and what you still need to ask.</p></div>
+          <div><div class="pf-figure pf-fig-enquiry" aria-hidden="true"><span class="pf-sheet">EN</span><span class="pf-sheet" lang="th">ไทย</span></div><h3>Request a quote</h3><p>Choose the drawings to send with your Thai and English enquiry. Compare prices and lead times when suppliers reply.</p></div>
         </div>
       </section>
     </div>`;

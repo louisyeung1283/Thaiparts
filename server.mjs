@@ -1,5 +1,5 @@
 import http from 'node:http';
-import {manufacturerPicture} from './src/manufacturer-picture.mjs';
+import {manufacturerPicture, manufacturerCapabilities, loadCapabilities} from './src/manufacturer-picture.mjs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,10 @@ try {
 const publicRoot = path.join(root, 'public');
 const dataRoot = path.join(root, 'outputs', 'thai-sourcing');
 const suppliers = JSON.parse(await readFile(path.join(dataRoot, 'suppliers.json'), 'utf8'));
+await Promise.all(suppliers.map(async supplier=>{
+  const profile=await loadCapabilities(supplier.supplier_id);
+  if(profile.revision) supplier.workshopProfile=profile;
+}));
 const fileTypes = {
   '.pdf': 'application/pdf', '.txt': 'text/plain', '.csv': 'text/csv',
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
@@ -200,6 +204,12 @@ async function match(req, res) {
   try {
     const checked = reviewLocal(report, suppliers);
     const review = project.mode === 'live' ? await provider(() => reviewLive(report, suppliers, checked)) : checked;
+    for(const part of review.parts) {
+      for(const candidate of [...part.candidates,...part.others]) {
+        const profile=suppliers.find(s=>s.supplier_id===candidate.supplierId)?.workshopProfile;
+        if(profile?.records.length) candidate.workshopProfile=profile;
+      }
+    }
     Object.assign(project, {report,review,version:project.version + 1,lastUsed:Date.now()});
     json(res, 200, projectInfo(project));
   } finally { project.busy = false; }
@@ -236,6 +246,8 @@ export const server = http.createServer(async (req, res) => {
         return json(res,200,project.workspace);
       }
     }
+    const profilePath = /^\/api\/manufacturers\/(TH-\d{2})\/capabilities$/.exec(pathname);
+    if(profilePath) return await manufacturerCapabilities(req,res,{id:profilePath[1],suppliers,json,readBody});
     const profilePicture = /^\/api\/manufacturers\/(TH-\d{2})\/picture$/.exec(pathname);
     if (profilePicture) return await manufacturerPicture(req,res,{id:profilePicture[1],suppliers,json,readBody});
     if (await handleConversationRequest(req,res,{pathname,projects,getProject,json,readBody,sendFile})) return;

@@ -62,6 +62,12 @@ flowchart TD
     class pictures,thread store
 ```
 
+## For manufacturers
+
+Open **For manufacturers** on the home page to try the profile editor. Each process has fields for equipment, material grades, working limits, tolerances, inspection and typical batches.
+
+To give a workshop editing access on the server, run `node scripts/profile-link.mjs TH-14 http://127.0.0.1:4173` with its directory ID and the address buyers use. Share the resulting private link with that workshop. Published edits are stored on disk and shown as **Workshop-reported capabilities** in the process directory and in newly compared reports. Shortlist checks use the separately sourced catalogue.
+
 ## Run the app locally
 
 With Node.js 22 or later, run this from the project folder.

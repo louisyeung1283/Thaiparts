@@ -79,3 +79,9 @@ dialog.tp-drawer[open] {
 @keyframes tp-slide-in {from {transform:translateX(100%)} to {transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){dialog.tp-drawer[open]{animation:none}}
 
+
+.upload-wrap{position:relative;isolation:isolate}
+.upload-wrap::before{content:"";position:absolute;right:0;top:28px;width:clamp(120px,15vw,220px);height:140px;background:url('/assets/flanged-housing.webp') center/contain no-repeat;transform:rotate(-15deg);pointer-events:none;z-index:-1}
+@media(min-width:790px){.upload-wrap h1,.upload-wrap>.u-intro{max-width:72%}}
+@media(max-width:789px){.upload-wrap::before{display:none}}
+@media(max-width:620px){.topbar-content{gap:10px}.topbar #nav{column-gap:10px;row-gap:0}.topbar #nav a,.topbar #nav button{font-size:12px}}

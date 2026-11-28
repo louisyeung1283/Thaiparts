@@ -1,3 +1,4 @@
+import {manufacturerStart} from './capabilities.js';
 import { mountConversations } from './conversations.js';
 import { mountProcesses } from './processes.js';
 import { openAssistant } from './assistant.js';
@@ -50,7 +51,7 @@ function header() {
     nav.append(navLink('How it works','how-it-works','wide-nav'));
     const processesLink=navLink('Processes','processes');
     if (state.screen==='processes') processesLink.setAttribute('aria-current','page');
-    nav.append(processesLink);
+    nav.append(processesLink,navLink('For manufacturers','manufacturers'));
     if (state.project) nav.append(navLink('Your project ↗',state.project.review ? 'compare' : 'report','nav-action'));
   } else {
     const label = document.createElement('span');
@@ -123,7 +124,7 @@ async function processesView(write) {
   status.className='upload-wrap'; status.setAttribute('role','status');
   status.textContent='Loading manufacturer capabilities…'; app.append(status);
   try {
-    if(!state.directory) state.directory=(await (await request('/api/manufacturers')).json()).suppliers;
+    state.directory=(await (await request('/api/manufacturers')).json()).suppliers;
     if(state.screen==='processes') mountProcesses(app,{suppliers:state.directory,onAsk:assistantView,onUpload:()=>newUpload(state.homeDraft)});
   } catch(error) {
     if(state.screen==='processes'){status.textContent='Manufacturer capabilities could not be loaded.';showError(error);}
@@ -393,6 +394,7 @@ function upload(write) {
 function route() {
   state.pending = null;
   const hash = location.hash.slice(1);
+  if (hash === 'manufacturers') {changeScreen('manufacturers',false); document.title='Workshop profile | thaiparts'; return manufacturerStart(app);}
   if (hash === 'new') {
     history.replaceState(null,'','#upload');
     return newUpload();

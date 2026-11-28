@@ -1,3 +1,4 @@
+import {capabilitySummary} from './capabilities.js';
 const processFamilies = [
   ['machining', 'Machining', /machining|turning|milling|boring|drilling|tapping|EDM|knurling|honing/i],
   ['fabrication', 'Sheet fabrication', /laser cutting|plasma cutting|waterjet cutting|v-cutting|bending|rolling|welding|punching|stamping|metal fabrication/i],
@@ -23,6 +24,15 @@ function operationList(claim, family) {
   return (claim.processes || []).filter(process => family === 'all' || familyFor(process) === family);
 }
 
+function directoryClaims(supplier) {
+  const submitted=(supplier.workshopProfile?.records || []).map(record=>({
+    processes:[record.process],
+    materials:record.materials.split(',').map(x=>x.trim()).filter(Boolean),
+    workshopRecord:record
+  }));
+  return [...supplier.claims,...submitted];
+}
+
 // Keep the catalogue's operation, material and notes in their original claim scope.
 export function browseProcesses(suppliers, {family = 'all', operation = '', material = '', search = ''} = {}) {
   const query = search.trim().toLowerCase();
@@ -30,7 +40,7 @@ export function browseProcesses(suppliers, {family = 'all', operation = '', mate
   for (const supplier of suppliers) {
     if (!supplier.name.toLowerCase().includes(query)) continue;
     const claims = [];
-    for (const claim of supplier.claims) {
+    for (const claim of directoryClaims(supplier)) {
       const processes = operationList(claim, family);
       if (!processes.length || (operation && !processes.includes(operation))) continue;
       if (material && !(claim.materials || []).includes(material)) continue;
@@ -97,7 +107,10 @@ function workshop({supplier, claims}, ask) {
   head.append(identity, capability, disclosure);
   panel.append(head);
   const body = element('div', 'pc-evidence');
+  const reported=claims.filter(claim=>claim.workshopRecord).map(claim=>claim.workshopRecord);
+  if(reported.length)body.append(capabilitySummary({...supplier.workshopProfile,records:reported}));
   for (const claim of claims) {
+    if(claim.workshopRecord) continue;
     const row = element('div', 'pc-claim');
     row.append(element('h3', '', claim.processes.map(displayTerm).join(' · ')));
     row.append(element('p', 'pc-materials', claim.materials?.length
@@ -125,7 +138,7 @@ function workshop({supplier, claims}, ask) {
 
 export function mountProcesses(root, {suppliers, onAsk, onUpload}) {
   const filters = {family:'all', operation:'', material:'', search:''};
-  const allClaims = suppliers.flatMap(s => s.claims);
+  const allClaims = suppliers.flatMap(directoryClaims);
   const presentFamilies = new Set(allClaims.flatMap(c => (c.processes || []).map(familyFor)));
   const families = [['all', 'All processes'], ...processFamilies.filter(([id]) => presentFamilies.has(id))];
   if (presentFamilies.has('other')) families.push(['other', 'Other processes']);

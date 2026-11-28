@@ -1,6 +1,7 @@
+import {mountCapabilities,manufacturerStart} from './capabilities.js';
 const match=/^#(TH-\d{2})\.([a-f0-9]{64})$/.exec(location.hash);
 const form=document.querySelector('form'), status=document.querySelector('[role=status]'), picture=document.querySelector('#picture');
-if(!match) status.textContent='Open the private profile link supplied to your company.';
+if(!match) manufacturerStart(document.querySelector('main'));
 else {
   const [,id,key]=match, endpoint='/api/manufacturers/'+id+'/picture';
   const {suppliers}=await (await fetch('/api/manufacturers')).json();
@@ -8,6 +9,14 @@ else {
   if(company) {
     document.querySelector('#company').textContent=company.name;
     picture.src=endpoint; form.hidden=false;
+    const capUrl='/api/manufacturers/'+id+'/capabilities';
+    const profile=company.workshopProfile || {revision:0,records:[]};
+    document.querySelector('#equipment').hidden=false;
+    mountCapabilities(document.querySelector('#cap-editor'),profile,async data=>{
+      const response=await fetch(capUrl,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const payload=await response.json();if(!response.ok)throw new Error(payload.error || 'Could not save capabilities.');
+      return payload;
+    });
     async function update(remove) {
       const controls=[...form.elements]; controls.forEach(c=>c.disabled=true);
       try {
