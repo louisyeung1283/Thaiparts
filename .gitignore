@@ -1,0 +1,9 @@
+tmp/
+outputs/*.zip
+Partform-handoff.zip
+node_modules/
+var/manufacturers/
+.env
+.env.*
+!.env.example
+*.log
