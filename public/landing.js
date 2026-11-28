@@ -2,9 +2,21 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, of
   root.innerHTML = `
     <div class="pf-landing">
       <section class="pf-hero" aria-labelledby="pf-hero-title">
+        <div class="pf-part-study" aria-hidden="true">
+          <svg class="pf-filter-defs" width="0" height="0" focusable="false">
+            <defs><filter id="pf-drawing-edges" color-interpolation-filters="sRGB">
+              <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/>
+              <feColorMatrix type="matrix" values="0 0 0 0 .96  0 0 0 0 .84  0 0 0 0 .58  1.6 1.6 1.6 0 0"/>
+              <feComposite in2="SourceAlpha" operator="in"/>
+            </filter></defs>
+          </svg>
+          <img class="pf-part-outline" src="/assets/flanged-housing.webp" alt="" draggable="false">
+          <img class="pf-part-solid" src="/assets/flanged-housing.webp" alt="" draggable="false">
+          <span class="pf-part-scan"></span>
+        </div>
         <div class="pf-hero-lead">
-          <h1 id="pf-hero-title">What do you need made?</h1>
-          <p class="pf-hero-intro">Find Thai manufacturers for your custom parts.</p>
+          <h1 id="pf-hero-title">Find a Thai manufacturer for your part.</h1>
+          <p class="pf-hero-intro">Upload your drawings, compare workshops and request a quote in Thai or English.</p>
         </div>
         <form class="pf-composer" id="project-composer" aria-labelledby="pf-hero-title">
           <label class="pf-sr" for="project-brief">Project brief</label>
@@ -28,6 +40,9 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, of
           <p id="composer-mode"></p>
           <button class="pf-text-action" type="button" data-action="upload">Upload workspace <span aria-hidden="true">↗</span></button>
         </div>
+        <button class="pf-motion-toggle" type="button" data-paused="false" aria-label="Pause animation" title="Pause animation">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="pf-pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="pf-play" d="m6 3 10 7-10 7z"/></svg>
+        </button>
       </section>
       <section class="pf-how" id="how-it-works" aria-labelledby="pf-how-title">
         <h2 id="pf-how-title">How it works</h2>
@@ -38,6 +53,15 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, of
         </div>
       </section>
     </div>`;
+  const motion = root.querySelector('.pf-motion-toggle');
+  motion.addEventListener('click', () => {
+    const paused = motion.dataset.paused !== 'true';
+    motion.dataset.paused = String(paused);
+    root.querySelector('.pf-hero').dataset.paused = String(paused);
+    const label = paused ? 'Play animation' : 'Pause animation';
+    motion.setAttribute('aria-label', label);
+    motion.title = label;
+  });
   const form = root.querySelector('#project-composer');
   const notes = root.querySelector('#project-brief');
   const picker = root.querySelector('#project-files');

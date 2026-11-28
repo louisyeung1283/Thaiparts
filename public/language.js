@@ -1,5 +1,9 @@
 // Interface strings only. Buyer documents and workshop records retain their original wording.
 const thai = {
+  "Find a Thai manufacturer for your part.": "หาโรงงานไทยที่ผลิตชิ้นส่วนของคุณได้",
+  "Upload your drawings, compare workshops and request a quote in Thai or English.": "อัปโหลดแบบชิ้นงาน เปรียบเทียบโรงงาน และขอใบเสนอราคาเป็นภาษาไทยหรืออังกฤษ",
+  "Pause animation": "หยุดภาพเคลื่อนไหวชั่วคราว",
+  "Play animation": "เล่นภาพเคลื่อนไหว",
   "Technical relevance":"ความสอดคล้องทางเทคนิค",
   "How relevance is scored":"วิธีคำนวณคะแนน",
   "Each technical requirement earns one point for published evidence, half a point for a likely process fit, or zero for an unknown or exceeded limit. Price, quantity and delivery are excluded.":"ข้อกำหนดทางเทคนิคแต่ละข้อได้หนึ่งคะแนนเมื่อมีหลักฐานเผยแพร่ ครึ่งคะแนนเมื่อกระบวนการผลิตน่าจะรองรับ และศูนย์เมื่อข้อมูลไม่พอหรือเกินขีดจำกัด โดยไม่รวมราคา จำนวน และการส่งมอบ",
