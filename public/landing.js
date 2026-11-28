@@ -4,7 +4,7 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, fi
       <section class="pf-hero" aria-labelledby="pf-hero-title">
         <div class="pf-hero-lead">
           <h1 id="pf-hero-title">What do you need made?</h1>
-          <p class="pf-hero-intro">Find Thai manufacturers for your custom parts. Start with a drawing, a parts list or a description of what you need.</p>
+          <p class="pf-hero-intro">Find Thai manufacturers for your custom parts.</p>
         </div>
         <form class="pf-composer" id="project-composer" aria-labelledby="pf-hero-title">
           <label class="pf-sr" for="project-brief">Project brief</label>
@@ -32,9 +32,9 @@ export function mountLanding(root, {onUpload, onStart, onDraft, live = false, fi
       <section class="pf-how" id="how-it-works" aria-labelledby="pf-how-title">
         <h2 id="pf-how-title">How it works</h2>
         <div class="pf-steps">
-          <div><h3>Prepare the brief</h3><p>Check each requirement against its source. Review the English and Thai documentation your supplier will use.</p></div>
-          <div><h3>Shortlist manufacturers</h3><p>Compare each part with published workshop capabilities. See which dimensions fit and what the supplier needs to confirm.</p></div>
-          <div><h3>Compare quotations</h3><p>Choose which drawings go with each enquiry. Review supplier quotations side by side for price, lead time and terms.</p></div>
+          <div><h3>Check the part report</h3><p>Check materials, dimensions and quantities against your drawings and parts list.</p></div>
+          <div><h3>Compare workshops</h3><p>Open a workshop to see what it can make and what you still need to ask.</p></div>
+          <div><h3>Request a quote</h3><p>Choose the drawings to send with your Thai and English enquiry. Compare prices and lead times when suppliers reply.</p></div>
         </div>
       </section>
     </div>`;

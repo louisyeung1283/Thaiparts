@@ -4,9 +4,7 @@ Use the buyer files to try the engineering review and sourcing workflow. In the 
 
 Buyer files
 
-dmf2-upload/ contains four original, single-page project drawings: Housing1.pdf, SHAFT.pdf, CONNECTOR.pdf and HANDLE.pdf. The pages describe individual aluminium parts. An exact alloy, temper, order quantity and requested delivery date are buyer questions. The housing title block leaves its revision blank.
-
-buyer-upload/ contains the fictional kiosk order: drawings-rev-a.pdf, bill-of-materials.csv and enquiry.txt. The BOM covers 50 sets with one rail and two covers per set. Change the rail's requested bend length on the approved comparison to see how a workshop's published limit affects the shortlist. The original drawing remains available alongside the edited request.
+buyer-upload/ contains the fictional kiosk order: drawings-rev-a.pdf, bill-of-materials.csv and enquiry.txt. The BOM covers 50 sets with one rail and two covers per set. The parts list gives the quantity for each line, and the drawing gives its material and dimensions.
 
 Catalogue
 

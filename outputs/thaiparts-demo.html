@@ -3217,7 +3217,7 @@ function mountLanding(root, {onUpload, onStart, onDraft, live = false, files = [
       <section class="pf-hero" aria-labelledby="pf-hero-title">
         <div class="pf-hero-lead">
           <h1 id="pf-hero-title">What do you need made?</h1>
-          <p class="pf-hero-intro">Find Thai manufacturers for your custom parts. Start with a drawing, a parts list or a description of what you need.</p>
+          <p class="pf-hero-intro">Find Thai manufacturers for your custom parts.</p>
         </div>
         <form class="pf-composer" id="project-composer" aria-labelledby="pf-hero-title">
           <label class="pf-sr" for="project-brief">Project brief</label>
@@ -3245,9 +3245,9 @@ function mountLanding(root, {onUpload, onStart, onDraft, live = false, files = [
       <section class="pf-how" id="how-it-works" aria-labelledby="pf-how-title">
         <h2 id="pf-how-title">How it works</h2>
         <div class="pf-steps">
-          <div><h3>Prepare the brief</h3><p>Check each requirement against its source. Review the English and Thai documentation your supplier will use.</p></div>
-          <div><h3>Shortlist manufacturers</h3><p>Compare each part with published workshop capabilities. See which dimensions fit and what the supplier needs to confirm.</p></div>
-          <div><h3>Compare quotations</h3><p>Choose which drawings go with each enquiry. Review supplier quotations side by side for price, lead time and terms.</p></div>
+          <div><h3>Check the part report</h3><p>Check materials, dimensions and quantities against your drawings and parts list.</p></div>
+          <div><h3>Compare workshops</h3><p>Open a workshop to see what it can make and what you still need to ask.</p></div>
+          <div><h3>Request a quote</h3><p>Choose the drawings to send with your Thai and English enquiry. Compare prices and lead times when suppliers reply.</p></div>
         </div>
       </section>
     </div>`;
@@ -4293,10 +4293,9 @@ function makeRuler(root, report, part, comparison, onRematch) {
   unitBox.append(number, el("span", "", "mm"));
   const control = el("label", "pf-c-control-label", "Requested bend");
   control.append(unitBox);
-  const sample = part.id === "K-101" && bend.source?.file === "drawings-rev-a.pdf";
-  const quickValue = value === 3200 ? 2800 : 3200;
   const apply = el("button", "pf-c-apply");
   apply.type = "submit";
+  apply.textContent = "Apply & compare";
   form.append(control, apply);
   top.append(title, form);
   section.append(top);
@@ -4351,8 +4350,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
     bubble.textContent = fmt(valid ? requested : value) + " mm";
     slider.value = String(shown);
     slider.setAttribute("aria-valuetext", fmt(shown) + " mm");
-    apply.textContent = (changed ? "Apply & compare" : sample ? "Try " + fmt(quickValue) + " mm" : "Apply & compare") + " →";
-    apply.disabled = pending || !valid || (!changed && !sample);
+    apply.disabled = pending || !changed;
   };
   refresh();
   number.addEventListener("input", refresh);
@@ -4365,7 +4363,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (pending || !form.reportValidity()) return;
-    const newMm = numeric(number.value) !== value ? numeric(number.value) : sample ? quickValue : value;
+    const newMm = numeric(number.value);
     if (newMm === value) return;
     const next = structuredClone(report);
     const edit = next.parts.find(p => p.id === part.id).requirements.find(r => r.id === bend.id);
@@ -4822,7 +4820,7 @@ function upload(write) {
     <textarea class="u-brief" id="upload-brief" maxlength="8000" rows="3" placeholder="Describe what you need made. Include quantities or inspection requirements if you know them."></textarea>
     <div class="u-actions"><button type="button" class="u-primary" id="analyse">Prepare report <span aria-hidden="true">→</span></button></div>
     <details class="u-examples"><summary>Example projects</summary><div class="u-example-actions">
-      <button type="button" class="u-link" data-example="kiosk">Kiosk fabrication package</button>
+      <button type="button" class="u-link" data-example="kiosk">Kiosk parts</button>
       <button type="button" class="u-link" id="load-example">Load example files</button>
     </div></details>
     </section><aside class="u-side"><h2>Analysis mode</h2>

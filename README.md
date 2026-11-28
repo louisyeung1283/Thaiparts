@@ -1,18 +1,29 @@
-# thaiparts
+# Thaiparts
 
-thaiparts helps international buyers source custom parts in Thailand. Start with engineering drawings, a bill of materials or a written brief. Review a source-linked manufacturing report, prepare Thai documentation, compare workshops and request quotations from selected suppliers.
+Thaiparts helps buyers find Thai manufacturers for custom parts. Upload a drawing, see which workshops could make the part, and ask them for a quote in Thai and English.
 
-## TSIN × Codex hackathon demo
+Built for the TSIN × Codex hackathon at Imperial College London.
 
-**Try it in one minute.** Download this repository as a ZIP, extract it, and open `outputs/thaiparts-demo.html` in Chrome or Edge. In **Upload workspace → Example projects**, choose **Kiosk fabrication package**. No installation or API key is required for the bundled example.
+## How it works
 
-The fictional buyer orders a folded stainless-steel rail and an acrylic cover. Inspect the drawing and BOM, approve the requirements, and open one of the five manufacturer cards. Under **Drawing & machine details**, change the rail bend from **2,800 mm to 3,200 mm**. Eak Siam exceeds its published 3,000 mm limit. Jinpao stays within its 4,300 mm limit. Unity Metal's 6,000 mm laser table leaves its bending capacity an open question. Preview the supplier's Thai–English enquiry and choose exactly which files to share.
+1. **Read the drawings together.** The buyer uploads drawings, a bill of materials or a written brief. Thaiparts drafts a report for each part. Click a requirement to check the drawing page or BOM row it came from. Suggested processes and questions for the buyer sit alongside the requirements.
+2. **Choose who to approach.** Once the buyer approves the report, the server checks the part against manufacturers’ published capabilities. The shortlist shows up to five workshops. Click a name to see what the workshop can do, the source for that claim and what still needs confirming.
+3. **Ask for a quote.** The buyer can read the enquiry in Thai and English and choose which files the workshop gets. In the server edition, the workshop can reply with a price, lead time or available capacity. The buyer can compare replies side by side.
 
-**Try your own part.** For live document reading, matching and supplier conversations, use the server instructions below. A local API key enables the two model calls.
+## Try it in a minute
+
+[Download the demo](https://github.com/louisyeung1283/Thaiparts/archive/refs/heads/main.zip), unzip it and open `outputs/thaiparts-demo.html` in Chrome or Edge. The example runs offline without an API key.
+
+| Time | In the demo |
+| --- | --- |
+| 0–15 s | Open **Upload workspace**, then **Example projects**. Choose **Kiosk parts** to load the drawings, parts list and original enquiry. |
+| 15–30 s | Open the label cover in the report. The order calls for two covers per kiosk. Follow the quantity back to the BOM to see why the order is for 100 covers. |
+| 30–45 s | Select **Approve & compare factories**, then the label cover. Open a workshop and check which published capability earned it a place on the shortlist. |
+| 45–60 s | Select **Preview enquiry**. Read the question the workshop will receive in Thai and English, then tick the files you would attach. |
 
 ## Architecture
 
-The buyer approves the extracted requirements before the second model call. The matching engine checks dimensions against the relevant operation and material and keeps each finding attached to its supplier evidence.
+The live app makes two model calls. The first reads the buyer’s files as one job. After the buyer checks the report, Node.js compares each requirement with the relevant supplier records. The second call explains those results and drafts the enquiry. A missing machine limit becomes a question for the workshop.
 
 ```mermaid
 flowchart TD
@@ -31,7 +42,9 @@ flowchart TD
     class files,report,approval,five,details buyer
 ```
 
-### Manufacturer profiles and supplier communication
+### What the workshop receives
+
+The buyer controls the message and attachments. A private link lets the workshop reply, quote or update its availability. Each workshop can also add its own logo or photo.
 
 ```mermaid
 flowchart TD
@@ -49,22 +62,20 @@ flowchart TD
     class pictures,thread store
 ```
 
-To issue a manufacturer's private picture editor link, run `node scripts/profile-link.mjs TH-14 http://127.0.0.1:4173` on the server. Use the running app's actual address. Give the link only to the company that owns that profile. Issuing another link replaces the previous one. A supplier can upload a logo or photo, or restore the anonymous avatar. Pictures and edit credentials live in `var/manufacturers/` across restarts. The offline edition uses anonymous avatars.
+## Run the app locally
 
-## Run locally
-
-With Node.js 22 or later, run this command from the folder containing `server.mjs`.
+With Node.js 22 or later, run this from the project folder.
 
 ```sh
 node server.mjs
 ```
 
-Open [thaiparts on port 4173](http://127.0.0.1:4173) and keep the terminal open. The app runs with Node's built-in modules. Set `PORT` to choose another port. On Windows, double-click `Start-thaiparts.cmd` to start the server and open the correct address automatically.
+Open [Thaiparts](http://127.0.0.1:4173) and keep the terminal open. On Windows, `Start-thaiparts.cmd` starts the server and opens the app.
 
-**Your own project.** On Windows, double-click `Start-thaiparts-live.cmd` and paste your OpenAI key into the masked prompt. The launcher opens the app with the key set for that run. You can also set `OPENAI_API_KEY` in the server environment before starting. Enter a brief, attach files or do both, then select **Start project**. The buyer can enter up to 8,000 characters and attach up to 12 PDFs, UTF-8 CSVs or UTF-8 TXT files, with a combined limit of 25 MiB. The default model is `gpt-4.1`. Set `OPENAI_MODEL` to use another model supporting PDF input and strict structured output.
+To analyse your own files, set `OPENAI_API_KEY` before starting the server. On Windows, `Start-thaiparts-live.cmd` prompts for the key. The local server accepts PDF, CSV and TXT files, up to 12 files and 25 MiB in total. The default model is `gpt-4.1`. Set `OPENAI_MODEL` to change it.
 
-**Example project.** Open Upload workspace, select Example projects, then Kiosk fabrication package. Approve the report and open any manufacturer to review the evidence and bilingual enquiry.
+Projects and messages expire after four hours of inactivity or when the server restarts. Manufacturer pictures persist on disk. To try both sides of a conversation on one computer, open the supplier link in a second browser tab. A supplier on another device needs a link to a hosted instance.
 
-## Verification
+## Development
 
-Run `npm test` for the public regression suite. Run `node scripts/build-offline.mjs` to generate the portable fictional example. Buyer uploads and conversations live in memory and expire after four hours of inactivity. Manufacturer pictures persist on disk.
+Run `npm test` for the regression suite. Rebuild the offline demo with `node scripts/build-offline.mjs`.

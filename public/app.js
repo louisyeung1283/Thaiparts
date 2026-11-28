@@ -296,7 +296,7 @@ function upload(write) {
     <textarea class="u-brief" id="upload-brief" maxlength="8000" rows="3" placeholder="Describe what you need made. Include quantities or inspection requirements if you know them."></textarea>
     <div class="u-actions"><button type="button" class="u-primary" id="analyse">Prepare report <span aria-hidden="true">→</span></button></div>
     <details class="u-examples"><summary>Example projects</summary><div class="u-example-actions">
-      <button type="button" class="u-link" data-example="kiosk">Kiosk fabrication package</button>
+      <button type="button" class="u-link" data-example="kiosk">Kiosk parts</button>
       <button type="button" class="u-link" id="load-example">Load example files</button>
     </div></details>
     </section><aside class="u-side"><h2>Analysis mode</h2>

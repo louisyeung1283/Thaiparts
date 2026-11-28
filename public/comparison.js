@@ -275,10 +275,9 @@ function makeRuler(root, report, part, comparison, onRematch) {
   unitBox.append(number, el("span", "", "mm"));
   const control = el("label", "pf-c-control-label", "Requested bend");
   control.append(unitBox);
-  const sample = part.id === "K-101" && bend.source?.file === "drawings-rev-a.pdf";
-  const quickValue = value === 3200 ? 2800 : 3200;
   const apply = el("button", "pf-c-apply");
   apply.type = "submit";
+  apply.textContent = "Apply & compare";
   form.append(control, apply);
   top.append(title, form);
   section.append(top);
@@ -333,8 +332,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
     bubble.textContent = fmt(valid ? requested : value) + " mm";
     slider.value = String(shown);
     slider.setAttribute("aria-valuetext", fmt(shown) + " mm");
-    apply.textContent = (changed ? "Apply & compare" : sample ? "Try " + fmt(quickValue) + " mm" : "Apply & compare") + " →";
-    apply.disabled = pending || !valid || (!changed && !sample);
+    apply.disabled = pending || !changed;
   };
   refresh();
   number.addEventListener("input", refresh);
@@ -347,7 +345,7 @@ function makeRuler(root, report, part, comparison, onRematch) {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (pending || !form.reportValidity()) return;
-    const newMm = numeric(number.value) !== value ? numeric(number.value) : sample ? quickValue : value;
+    const newMm = numeric(number.value);
     if (newMm === value) return;
     const next = structuredClone(report);
     const edit = next.parts.find(p => p.id === part.id).requirements.find(r => r.id === bend.id);
